@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@theme {
+  --font-editorial: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --color-canvas: #F6F6F3;
+  --color-surface: #FFFFFF;
+  --color-subtle: #ECECE7;
+  --color-ink: #111111;
+  --color-ink-muted: #5A5A55;
+  --color-carbon: #0E0E0E;
+  --color-mint: #B7F0B1;
+  --color-sky: #9AB2FF;
+  --color-ochre: #F6D884;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #F6F6F3;
+    color: #111111;
+    font-family: var(--font-sans);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+/* Fermat-inspired flat highlighter accent span for editorial display phrases */
+.highlight-mint {
+  background-color: #B7F0B1;
+  color: #111111;
+  padding: 0.04em 0.22em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.highlight-sky {
+  background-color: #9AB2FF;
+  color: #111111;
+  padding: 0.04em 0.22em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.highlight-ochre {
+  background-color: #F6D884;
+  color: #111111;
+  padding: 0.04em 0.22em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* NTS-inspired rectangular archival index tag (strictly 0px corners, hairline border) */
+.nts-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid currentColor;
+  padding: 0.2rem 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

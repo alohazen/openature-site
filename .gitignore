@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.playwright-cli/
+.aistudio/
+.env
+.env.local
+*.log
+.DS_Store

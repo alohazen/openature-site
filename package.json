@@ -2,15 +2,31 @@
   "name": "openature-site",
   "version": "1.0.0",
   "private": true,
-  "description": "Openature - Sustainability across Asia static site server",
-  "main": "server.js",
+  "type": "module",
+  "description": "Openature — Explore. Connect. Contribute. Location-based discovery platform for local sustainability practices, community initiatives, and real-world participation.",
+  "main": "server.ts",
   "scripts": {
-    "dev": "node server.js",
-    "start": "node server.js",
-    "build": "node --check server.js",
-    "lint": "node --check server.js"
+    "dev": "tsx server.ts",
+    "start": "NODE_ENV=production tsx server.ts",
+    "build": "vite build",
+    "lint": "tsc --noEmit",
+    "test": "tsx --test src/lib/directory.test.ts"
   },
   "dependencies": {
-    "express": "^4.21.2"
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.10",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "express": "^4.21.2",
+    "lucide-react": "^1.80.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
   }
 }
