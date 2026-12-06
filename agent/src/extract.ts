@@ -83,12 +83,15 @@ Return JSON:
   return verifyExtraction(r.value, g, countries, places, topicSlugs);
 }
 
+/** The prompt labels pages [S1], [S2]…; models answer 1, "1", "S1" or "[S1]". */
+export const srcNum = (x: unknown): number => Number(String(x ?? '').trim().replace(/^\[?s/i, '').replace(/\]$/, ''));
+
 const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
 /** Remove anything the sources cannot back: quotes not found verbatim, facts whose value is not in their source, unknown slugs. */
 export function verifyExtraction(v: any, g: Gathered, countries: Region[], places: Region[], topicSlugs: string[]): Extracted | null {
   const dropped: string[] = [];
-  const page = (n: number) => g.pages.find((p) => p.n === Number(n));
+  const page = (n: unknown) => g.pages.find((p) => p.n === srcNum(n));
   const allText = norm(g.pages.map((p) => `${p.title ?? ''} ${p.text ?? ''}`).join(' '));
   if (!v?.name || !v.summary) return null;
   const pillar: Pillar = PILLARS.includes(v.pillar) ? v.pillar : 'businesses';
@@ -104,7 +107,7 @@ export function verifyExtraction(v: any, g: Gathered, countries: Region[], place
     const p = page(q?.source); const ok = p && typeof q.quote === 'string' && q.quote.split(/\s+/).length <= 30 && norm(p.text ?? '').includes(norm(q.quote));
     if (!ok) dropped.push(`quote "${String(q?.quote).slice(0, 40)}"`);
     return ok;
-  }).map((q: any) => ({ source: Number(q.source), quote: shortQuote(q.quote)! }));
+  }).map((q: any) => ({ source: srcNum(q.source), quote: shortQuote(q.quote)! }));
 
   const facts: FactIn[] = (Array.isArray(v.facts) ? v.facts : []).flatMap((f: any) => {
     const p = page(f?.source);
@@ -121,7 +124,7 @@ export function verifyExtraction(v: any, g: Gathered, countries: Region[], place
     const ok = x?.name && RELATIONS.includes(x.relation) && page(x.source) && norm(page(x.source)!.text ?? '').includes(norm(x.name));
     if (!ok && x?.name) dropped.push(`related ${x.name}`);
     return ok;
-  }).slice(0, 10);
+  }).map((x: any) => ({ ...x, source: srcNum(x.source) })).slice(0, 10);
 
   const topics = (Array.isArray(v.topics) ? v.topics : []).filter((t: string) => topicSlugs.includes(t)).slice(0, 3);
   let website: string | null = null;

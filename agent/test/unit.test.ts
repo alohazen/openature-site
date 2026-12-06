@@ -45,6 +45,17 @@ describe('verifyExtraction (never invent facts)', () => {
     title: 'Green Refill Station', text: 'Green Refill Station is a refill shop in Chiang Mai founded in 2019. We have saved 12,000 plastic bottles. Bring your own jar and pay by weight.' }] };
   const base = { name: 'Green Refill Station', pillar: 'businesses', summary: 'A refill shop.', country: 'thailand', region: 'chiang-mai', topics: ['zero-waste', 'made-up'] };
 
+  test('accepts source labels written as "S1" or "[S1]"', () => {
+    const r = verifyExtraction({ ...base,
+      facts: [{ key: 'bottles_saved', value: '12,000', source: 'S1' }],
+      quotes: [{ source: '[S1]', quote: 'Bring your own jar and pay by weight.' }],
+      related: [{ name: 'Chiang Mai', relation: 'located_in', source: 'S1' }],
+    }, g, countries, places, ['zero-waste'])!;
+    expect(r.facts).toHaveLength(1);
+    expect(r.quotes).toEqual([{ source: 1, quote: 'Bring your own jar and pay by weight.' }]);
+    expect(r.related[0].source).toBe(1);
+  });
+
   test('keeps supported facts and quotes, drops invented ones', () => {
     const r = verifyExtraction({ ...base,
       facts: [{ key: 'bottles_saved', value: '12,000', unit: 'bottles', source: 1 }, { key: 'employees', value: '45', source: 1 }, { key: 'founded', value: '2019', year: 2019, source: 2 }],
