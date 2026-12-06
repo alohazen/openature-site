@@ -74,3 +74,17 @@ describe('brief', () => {
     expect(JSON.stringify(a.queries)).not.toBe(JSON.stringify(b.queries));
   });
 });
+
+describe('discovery helpers', () => {
+  test('OSM filters match database topic slugs by keyword', async () => {
+    const { osmFiltersFor } = await import('../src/discover/osm.ts');
+    expect(osmFiltersFor('waste-circular').length).toBeGreaterThan(0);
+    expect(osmFiltersFor('food-farming').length).toBeGreaterThan(0);
+    expect(osmFiltersFor('education')).toEqual([]);
+  });
+  test('interleave takes one lead per source in turn', async () => {
+    const { interleave } = await import('../src/research.ts');
+    const l = (n: string) => ({ name: n, snippet: '', via: 'osm' as const });
+    expect(interleave([[l('a1'), l('a2'), l('a3')], [l('b1')], [l('c1'), l('c2')]]).map((x) => x.name)).toEqual(['a1', 'b1', 'c1', 'a2', 'c2', 'a3']);
+  });
+});

@@ -8,6 +8,7 @@
     "maxCandidatesPerRun": 40,
     "maxDeepResearchPerRun": 15,
     "maxHeldRetriesPerRun": 10,
+    "fieldbookPerRun": 15,
     "maxAttempts": 3,
     "maxPagesPerCandidate": 3,
     "pageChars": 12000,

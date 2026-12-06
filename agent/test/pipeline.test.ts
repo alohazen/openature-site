@@ -17,7 +17,7 @@ function fakeFetcher() {
   return {
     async json(url: string) {
       if (url.includes('list=search')) return { query: { search: names.map((t) => ({ title: t, snippet: '' })) } };
-      if (url.includes('page/summary')) { const t = decodeURIComponent(url.split('/').pop()!).replace(/_/g, ' '); return { title: t, description: 'refill shop', extract: PAGE(t), content_urls: { desktop: { page: `https://en.wikipedia.org/wiki/${t.replace(/ /g, '_')}` } } }; }
+      if (url.includes('page/summary')) { const t = decodeURIComponent(url.split('/').pop()!).replace(/_/g, ' '); return { title: t, description: 'zero waste refill shop business in Thailand', extract: PAGE(t), content_urls: { desktop: { page: `https://en.wikipedia.org/wiki/${t.replace(/ /g, '_')}` } } }; }
       return null;
     },
     async get(url: string) {
@@ -147,6 +147,34 @@ describe('pipeline against the mock API', () => {
     await expect(api.upsertEntity({ run_id: 'r', dedup_key: 'x|thailand', pillar: 'places', name: 'X', summary: 's', country: 'thailand', status: 'published', evidence: 'source_reported', confidence: 1, aliases: [], topics: [], sources: [], facts: [] })).rejects.toThrow('422');
     const res = await fetch(`http://127.0.0.1:${server.port}/v1/agent/runs`, { method: 'POST', body: '{}' });
     expect(res.status).toBe(401);
+    server.stop(true);
+  });
+});
+
+describe('fieldbook leads', () => {
+  test('uses specific pages, skips generic catalog rows, keeps imported payload, links to the event', async () => {
+    const state = seedState();
+    const expo = state.entities[0];
+    const mk = (name: string, url: string | null, row: Record<string, string>) => ({ id: `cnd_${name.replace(/\W/g, '')}`, run_id: 'run_import', name, url, pillar: 'businesses', country: 'Thailand', payload: { origin: 'SX2026/Проекты', row, related: { entity_id: expo.id, source: 'Sustainability Expo 2026' } }, checks: {}, status: 'new', attempts: 0 });
+    state.candidates.push(
+      mk('Refill Hub Chiang Mai', 'https://en.wikipedia.org/wiki/Refill_Hub_Chiang_Mai', { 'Приоритет Openature': 'Высокий' }),
+      mk('Booth Only', 'https://www.sustainabilityexpo.com/sx/market_place', { 'Описание проекта': 'Не установлено' }),
+      mk('No Url', null, {}),
+    );
+    const { server, log, api } = await setup(state);
+    const cfg = { ...loadConfig(), rss: [] };
+    cfg.limits = { ...cfg.limits, reportQueries: 0 };
+    const { decider, llm } = fakeModels();
+    const runId = await api.createRun({});
+    const stats = newStats(); stats.run_id = runId;
+    const brief = { seed: 1, date: '', news: { topics: [], countries: [] }, reports: [], queries: [] };
+    await runResearch({ api, cfg, log, fetcher: fakeFetcher(), llm, decider, deadline: Date.now() + 60000 }, runId, brief, await api.topics(), await api.regions(), stats);
+    expect(stats.published).toBe(1);
+    const c = state.candidates.find((x) => x.name === 'Refill Hub Chiang Mai')!;
+    expect(c.status).toBe('published');
+    expect(c.payload.origin).toBe('SX2026/Проекты');
+    expect(state.candidates.find((x) => x.name === 'Booth Only')!.status).toBe('new');
+    expect(state.links.some((l) => l.to_id === expo.id && l.relation === 'presented_at')).toBe(true);
     server.stop(true);
   });
 });

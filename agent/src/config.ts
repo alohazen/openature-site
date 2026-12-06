@@ -9,7 +9,7 @@ export type Config = {
   limits: Record<
     | 'briefQueries' | 'newsQueries' | 'reportQueries' | 'resultsPerQuery' | 'maxCandidatesPerRun'
     | 'maxDeepResearchPerRun' | 'maxHeldRetriesPerRun' | 'maxAttempts' | 'maxPagesPerCandidate'
-    | 'pageChars' | 'articlesPerWeek' | 'minRecordsPerArticle' | 'runTimeLimitMinutes', number>;
+    | 'pageChars' | 'articlesPerWeek' | 'minRecordsPerArticle' | 'runTimeLimitMinutes' | 'fieldbookPerRun', number>;
   thresholds: Record<
     | 'inAsia' | 'realEntity' | 'sustainability' | 'credibleSource' | 'evidenceToResearch'
     | 'evidenceToPublish' | 'publishConfidence', number>;

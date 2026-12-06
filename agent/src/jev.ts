@@ -64,7 +64,7 @@ export class Decider {
 
   private async fallback(state: string, questions: Record<string, Question>): Promise<Decision | null> {
     const lines = Object.entries(questions).map(([k, q]) => {
-      if (q.type === 'noul') return `- "${k}": probability (0.0-1.0) that the answer is YES. Question: ${q.instructions}${q.criteria ? ` YES means: ${q.criteria.true} NO means: ${q.criteria.false}` : ''}`;
+      if (q.type === 'noul') return `- "${k}": true or false. Question: ${q.instructions}${q.criteria ? ` YES means: ${q.criteria.true} NO means: ${q.criteria.false}` : ''}`;
       if (q.type === 'choice') return `- "${k}": exactly one of ${JSON.stringify(Object.keys(q.criteria))}. Question: ${q.instructions} Options: ${Object.entries(q.criteria).map(([o, d]) => `${o} = ${d}`).join('; ')}`;
       return `- "${k}": integer score 0-${q.criteria.length - 1}. Question: ${q.instructions} Levels: ${q.criteria.map((c, i) => `${i} = ${c}`).join('; ')}`;
     });
@@ -77,7 +77,7 @@ export class Decider {
     for (const [k, q] of Object.entries(questions)) {
       const v = r.value[k];
       if (q.type === 'noul') {
-        const n = typeof v === 'boolean' ? (v ? 0.9 : 0.1) : Number(v);
+        const n = typeof v === 'boolean' ? (v ? 0.9 : 0.1) : /^(yes|true)$/i.test(String(v)) ? 0.9 : /^(no|false)$/i.test(String(v)) ? 0.1 : Number(v);
         if (Number.isFinite(n)) answers[k] = { type: 'noul', noul: Math.min(1, Math.max(0, n)) };
       } else if (q.type === 'choice') {
         if (typeof v === 'string' && v in q.criteria) answers[k] = { type: 'choice', choice: v };

@@ -1,7 +1,7 @@
 import type { Config } from './config.ts';
 import type { Region, Topic } from './types.ts';
 import { rotate } from './util.ts';
-import { OSM_FILTERS } from './discover/osm.ts';
+import { osmFiltersFor } from './discover/osm.ts';
 
 export type BriefQuery = { topic: string; topicName: string; place: string; placeName: string; country: string; kind: string; iso?: string | null; source: 'wikipedia' | 'osm' };
 export type Brief = { seed: number; date: string; queries: BriefQuery[]; news: { topics: string[]; countries: string[] }; reports: string[] };
@@ -31,7 +31,7 @@ export function buildBrief(cfg: Config, topics: Topic[], regions: Region[], now 
     if (!t || !p) break;
     const country = p.kind === 'country' ? p : countryOf(p)!;
     // Alternate sources; OSM only where the topic maps to map tags.
-    const source = i % 2 === 1 && OSM_FILTERS[t.slug] ? 'osm' : 'wikipedia';
+    const source = i % 2 === 1 && osmFiltersFor(t.slug).length ? 'osm' : 'wikipedia';
     queries.push({ topic: t.slug, topicName: t.name, place: p.slug, placeName: p.name, country: country.slug, kind: p.kind, iso: (p.kind === 'country' ? p.iso_code : null) ?? null, source });
   }
   return {

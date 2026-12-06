@@ -11,6 +11,7 @@ import { wikipediaLeads } from './discover/wikipedia.ts';
 import { osmLeads } from './discover/osm.ts';
 import { gdeltItems, rssItems } from './discover/news.ts';
 import { leadsFromNews } from './newsleads.ts';
+import { fieldbookToLeads } from './discover/fieldbook.ts';
 import { quickCheck, finalCheck } from './checks.ts';
 import { extractRecord, gatherSources, sourcesText } from './extract.ts';
 import { dedupKey } from '../../db/ids.ts';
@@ -20,9 +21,23 @@ export type Ctx = { api: AgentApi; cfg: Config; log: RunLog; fetcher: Fetcher; l
 
 const timeUp = (c: Ctx) => Date.now() > c.deadline;
 
-export async function discover(c: Ctx, brief: Brief, topics: Topic[], regions: Region[]): Promise<Lead[]> {
+/** Take one lead from each source in turn, so one noisy query cannot fill the whole run. */
+export function interleave(groups: Lead[][]): Lead[] {
+  const out: Lead[] = [];
+  const g = groups.map((x) => [...x]);
+  while (g.some((x) => x.length)) for (const x of g) { const l = x.shift(); if (l) out.push(l); }
+  return out;
+}
+
+/** Candidate payload: keep what was imported (Fieldbook origin, row, related) and add the lead. */
+export function payloadFor(lead: Lead): Record<string, unknown> {
+  const fb = (lead.attrs?.fieldbook ?? null) as Record<string, unknown> | null;
+  return { ...(fb ?? {}), lead };
+}
+
+export async function discover(c: Ctx, brief: Brief, topics: Topic[], regions: Region[]): Promise<Lead[][]> {
   const { cfg, fetcher: f, log } = c;
-  const leads: Lead[] = [];
+  const groups: Lead[][] = [];
   const countries = regions.filter((r) => r.kind === 'country');
   for (const q of brief.queries) {
     if (timeUp(c)) break;
@@ -32,7 +47,7 @@ export async function discover(c: Ctx, brief: Brief, topics: Topic[], regions: R
         ? await osmLeads(f, q.topic, { name: q.placeName, iso: q.iso, kind: q.kind }, cfg.limits.resultsPerQuery, hint)
         : await wikipediaLeads(f, wikipediaQuery(q), cfg.limits.resultsPerQuery, hint);
       log.info('discover.query', { source: q.source, topic: q.topic, place: q.place, found: found.length });
-      leads.push(...found);
+      groups.push(found);
     } catch (e) { log.warn('discover.failed', { source: q.source, error: String(e) }); }
   }
   // News of the week (RSS) and sustainability reports (GDELT, when it answers).
@@ -42,9 +57,9 @@ export async function discover(c: Ctx, brief: Brief, topics: Topic[], regions: R
     log.info('discover.news', { items: items.length });
     const news = await leadsFromNews(c.llm, items, countries.length ? countries : [], cfg.limits.newsQueries * 5);
     log.info('discover.news_leads', { leads: news.length });
-    leads.push(...news);
+    groups.push(news);
   }
-  return leads;
+  return groups;
 }
 
 /** Turn held candidates from earlier runs back into leads. */
@@ -64,9 +79,11 @@ export async function runResearch(c: Ctx, runId: string, brief: Brief, topics: T
   // 1. Leads: held candidates first (retry), then fresh discovery.
   const held = heldToLeads(await api.heldCandidates(cfg.limits.maxAttempts, cfg.limits.maxHeldRetriesPerRun));
   stats.retried = held.length;
+  const fb = fieldbookToLeads(await api.newCandidates(cfg.limits.maxAttempts, 600), regions, cfg.limits.fieldbookPerRun);
+  log.info('discover.fieldbook', { leads: fb.leads.length, waiting_for_a_specific_source: fb.skipped });
   const fresh = await discover(c, brief, topics, regions);
   const seen = new Set<string>();
-  let leads = [...held, ...fresh].filter((l) => {
+  let leads = [...held, ...interleave([fb.leads, ...fresh])].filter((l) => {
     const k = l.name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     if (!k || seen.has(k)) return false; seen.add(k); return true;
   }).slice(0, c.maxLeads ?? cfg.limits.maxCandidatesPerRun);
@@ -82,7 +99,7 @@ export async function runResearch(c: Ctx, runId: string, brief: Brief, topics: T
   const isKnown = (l: Lead) => known.has(l.name.toLowerCase()) || (l.website && [...known].some((k) => normUrl(k) === normUrl(l.website!))) || (l.country && known.has(dedupKey(l.name, l.country)));
   const dupes = leads.filter(isKnown);
   stats.duplicates = dupes.length;
-  for (const d of dupes.filter((x) => x.candidateId)) await api.saveCandidate({ id: d.candidateId, run_id: runId, name: d.name, url: d.url, payload: { lead: d }, checks: {}, status: 'duplicate', attempts: (d.attempts ?? 0) + 1 });
+  for (const d of dupes.filter((x) => x.candidateId)) await api.saveCandidate({ id: d.candidateId, run_id: runId, name: d.name, url: d.url, payload: payloadFor(d), checks: {}, status: 'duplicate', attempts: (d.attempts ?? 0) + 1 });
   leads = leads.filter((l) => !isKnown(l));
   log.info('dedup', { remaining: leads.length, duplicates: dupes.length });
 
@@ -96,7 +113,7 @@ export async function runResearch(c: Ctx, runId: string, brief: Brief, topics: T
     if (q.pass) { passed.push({ lead, q }); continue; }
     if (q.reason === 'checks unavailable') { stats.errors++; await hold(c, runId, lead, q.checks, 'checks unavailable', stats); continue; }
     stats.rejected++;
-    await api.saveCandidate({ id: lead.candidateId, run_id: runId, name: lead.name, url: lead.url, pillar: q.pillar, country: lead.country, payload: { lead }, checks: q.checks, score: q.evidence, status: 'rejected', reason: q.reason, attempts: (lead.attempts ?? 0) + 1 });
+    await api.saveCandidate({ id: lead.candidateId, run_id: runId, name: lead.name, url: lead.url, pillar: q.pillar, country: lead.country, payload: payloadFor(lead), checks: q.checks, score: q.evidence, status: 'rejected', reason: q.reason, attempts: (lead.attempts ?? 0) + 1 });
   }
 
   // 4. Deep research on the strongest candidates.
@@ -118,7 +135,7 @@ export async function runResearch(c: Ctx, runId: string, brief: Brief, topics: T
 async function hold(c: Ctx, runId: string, lead: Lead, checks: Record<string, unknown>, reason: string, stats: RunStats, countAttempt = true) {
   const attempts = (lead.attempts ?? 0) + (countAttempt ? 1 : 0);
   const giveUp = attempts >= c.cfg.limits.maxAttempts;
-  await c.api.saveCandidate({ id: lead.candidateId, run_id: runId, name: lead.name, url: lead.url, pillar: (checks.pillar as string) ?? null, country: lead.country, payload: { lead }, checks, status: giveUp ? 'rejected' : 'held', reason: giveUp ? `gave up after ${attempts} attempts: ${reason}` : reason, attempts });
+  await c.api.saveCandidate({ id: lead.candidateId, run_id: runId, name: lead.name, url: lead.url, pillar: (checks.pillar as string) ?? null, country: lead.country, payload: payloadFor(lead), checks, status: giveUp ? 'rejected' : 'held', reason: giveUp ? `gave up after ${attempts} attempts: ${reason}` : reason, attempts });
   if (giveUp) stats.rejected++; else { stats.held++; stats.held_back.push({ name: lead.name, reason }); }
 }
 
@@ -127,7 +144,7 @@ async function researchOne(c: Ctx, runId: string, lead: Lead, q: Awaited<ReturnT
   const g = await gatherSources(fetcher, cfg, lead);
   if (!g.pages.length) return hold(c, runId, lead, q.checks, 'no source page could be fetched', stats);
 
-  const rec = await extractRecord(c.llm, lead, q.pillar, g, cfg, countries, places, topicSlugs);
+  const rec = await extractRecord(c.llm, lead, q.pillar ?? ((lead.attrs?.pillar_hint as any) ?? null), g, cfg, countries, places, topicSlugs);
   if (!rec) return hold(c, runId, lead, q.checks, 'could not extract a record backed by the sources', stats);
   if (rec.dropped.length) log.info('extract.dropped_unsupported', { name: rec.name, dropped: rec.dropped });
 
@@ -147,7 +164,7 @@ async function researchOne(c: Ctx, runId: string, lead: Lead, q: Awaited<ReturnT
   const again = await api.lookup([rec.name, ...(rec.local_name ? [rec.local_name] : [])], rec.website ? [rec.website] : [], [key]);
   if (again.length) {
     stats.duplicates++;
-    await api.saveCandidate({ id: lead.candidateId, run_id: runId, name: rec.name, url: lead.url, pillar: rec.pillar, country: rec.country, payload: { lead }, checks, status: 'duplicate', reason: `matches ${again[0].id}`, attempts: (lead.attempts ?? 0) + 1, entity_id: again[0].id });
+    await api.saveCandidate({ id: lead.candidateId, run_id: runId, name: rec.name, url: lead.url, pillar: rec.pillar, country: rec.country, payload: payloadFor(lead), checks, status: 'duplicate', reason: `matches ${again[0].id}`, attempts: (lead.attempts ?? 0) + 1, entity_id: again[0].id });
     return;
   }
 
@@ -167,8 +184,17 @@ async function researchOne(c: Ctx, runId: string, lead: Lead, q: Awaited<ReturnT
   const out = await api.upsertEntity(entity);
   stats.published++;
   stats.added.push({ name: rec.name, pillar: rec.pillar, country: rec.country, slug: out.slug, url: entity.website ?? undefined });
-  await api.saveCandidate({ id: lead.candidateId, run_id: runId, name: rec.name, url: lead.url, pillar: rec.pillar, country: rec.country, payload: { lead }, checks, score: fin.evidence, status: 'published', reason: 'passed automatic checks', attempts: (lead.attempts ?? 0) + 1, entity_id: out.id });
+  await api.saveCandidate({ id: lead.candidateId, run_id: runId, name: rec.name, url: lead.url, pillar: rec.pillar, country: rec.country, payload: payloadFor(lead), checks, score: fin.evidence, status: 'published', reason: 'passed automatic checks', attempts: (lead.attempts ?? 0) + 1, entity_id: out.id });
   log.info('publish', { name: rec.name, id: out.id, created: out.created, sources: entity.sources.length, facts: entity.facts.length });
+
+  // Fieldbook leads came from a known event or report (for example Sustainability Expo 2026).
+  const fbRel = (lead.attrs?.fieldbook as any)?.related;
+  if (fbRel?.entity_id && fbRel.entity_id !== out.id) {
+    const origin = String((lead.attrs?.fieldbook as any)?.origin ?? '');
+    const relation = origin.startsWith('SX') ? 'presented_at' : 'related_to';
+    const n = await api.addLinks(runId, [{ from_id: out.id, to_id: fbRel.entity_id, relation, note: `Listed in ${fbRel.source ?? origin}`, documented: lead.url ? 1 : 0, confidence: fin.confidence, source_url: lead.url }]);
+    if (n) { stats.links += n; stats.connections.push({ from: rec.name, relation, to: fbRel.source ?? fbRel.entity_id }); }
+  }
 
   // Connections to entities already in the database (documented by a source).
   if (rec.related.length) {
