@@ -55,7 +55,7 @@ export type Match = { id: string; name: string; slug: string; pillar: string; co
 
 export type EntityOut = {
   id: string; slug: string; name: string; pillar: Pillar; summary?: string | null; description?: string | null;
-  country?: string | null; region?: string | null; website?: string | null; created_at?: string;
+  country?: string | { slug: string; name: string } | null; region?: string | { slug: string; name: string } | null; website?: string | null; created_at?: string;
   topics?: { slug: string; name?: string }[] | string[];
   sources?: { url: string; title?: string | null; quote?: string | null }[];
   facts?: { key: string; value: string; unit?: string | null; year?: number | null; source_url?: string | null }[];

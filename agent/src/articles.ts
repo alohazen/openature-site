@@ -7,6 +7,7 @@ import { isoWeek, slugify } from './util.ts';
 
 export type ArticleResult = { written: { slug: string; title: string; kind: string; entities: number }[]; skipped?: string };
 
+const placeName = (v: EntityOut['country']) => (v == null ? '' : typeof v === 'string' ? v : v.name ?? v.slug);
 const topicSlugs = (e: EntityOut) => (e.topics ?? []).map((t: any) => (typeof t === 'string' ? t : t.slug));
 
 /**
@@ -35,7 +36,7 @@ export async function writeArticles(api: AgentApi, llm: LLM, cfg: Config, log: R
   const allowed = new Set(records.flatMap((e) => (e.sources ?? []).map((s) => s.url)));
   const kind: ArticleIn['kind'] = records.some((e) => e.pillar === 'knowledge') || topic.includes('practice') ? 'guide' : 'article';
   const facts = records.map((e, i) => [
-    `RECORD ${i + 1}: ${e.name} (${e.pillar}, ${e.region ?? e.country ?? ''})`,
+    `RECORD ${i + 1}: ${e.name} (${e.pillar}, ${[placeName(e.region), placeName(e.country)].filter(Boolean).join(', ')})`,
     `Summary: ${e.summary ?? ''}`, e.description ? `Description: ${e.description}` : '',
     ...(e.facts ?? []).map((f) => `Fact: ${f.key} = ${f.value}${f.unit ? ' ' + f.unit : ''}${f.year ? ` (${f.year})` : ''}`),
     ...(e.sources ?? []).map((s) => `Source: ${s.url}${s.quote ? ` — "${s.quote}"` : ''}`),
