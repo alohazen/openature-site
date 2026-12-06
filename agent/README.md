@@ -25,7 +25,11 @@ again (`POST /v1/agent/hide`, or "remove X" in Telegram).
      nothing and is skipped.
    - Not used: DuckDuckGo answers bots with a challenge page, and robots.txt disallows Bing and Google News
      search. The agent does not get around either.
-   - Held candidates from earlier runs are retried first.
+   - Fieldbook research imported as `new` candidates (SX2026, 4P's report): up to 15 a run, with a specific
+     source page first. Rows that only have a generic catalog page, or no URL, stay `new` until a better
+     source exists. A published Fieldbook record is linked to its event (`presented_at`) or report.
+   - Held candidates from earlier runs are retried first. Sources are taken in turn, so one noisy query
+     cannot fill a run. Wikipedia pages about general topics (countries, periods, concepts) are skipped.
 4. **Dedup**: `POST /v1/agent/lookup` with names, URLs and `dedup_key`s. Run again with the final name
    before publishing.
 5. **Quick checks** (`src/checks.ts`, `src/jev.ts`): TypeSafe Jev through OpenRouter's Decisions API asks:
@@ -117,9 +121,9 @@ the same validation (a source is required, quotes must be under 30 words, the co
 ```
 
 - Deploy with `rsync -a --exclude node_modules --exclude logs --exclude outbox agent db OS-GAIN-Claude:claude-code/openature/`.
-- `deploy/install-cron.sh dry|live|off` manages the crontab entry: Monday and Thursday at 02:15 UTC
+- `deploy/install-cron.sh dry|mock|live|off` manages the crontab entry: Monday and Thursday at 02:15 UTC
   (09:15 Bangkok), through `deploy/run.sh`.
-- Until the API Worker is deployed, the schedule runs `--dry-run --mock`.
+- Until Ivan approves real writes, the schedule is `dry`: it reads the live API and writes nothing.
 
 ## Telegram summary
 
