@@ -1,0 +1,26 @@
+// Openature API + MCP Worker. See README.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "openature-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "openature",
+      // Placeholder until Ivan runs `npx wrangler login` and `npx wrangler d1 create openature`.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    // Public site used to build citation URLs. Change when the custom domain is live.
+    "SITE_URL": "https://alohazen.github.io/openature-site",
+    // "on" uses the Workers Cache API for public GETs; "off" disables it (tests, debugging).
+    "EDGE_CACHE": "on"
+  }
+  // Secrets (not in git): AGENT_TOKEN, IP_SALT  ->  `npx wrangler secret put AGENT_TOKEN`
+  // Local dev: put them in workers/api/.dev.vars (ignored by git).
+}

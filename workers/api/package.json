@@ -1,0 +1,26 @@
+{
+  "name": "openature-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "db:migrate:local": "wrangler d1 migrations apply openature --local",
+    "db:seed:local": "wrangler d1 execute openature --local --file=test/seed.sql",
+    "check:schema": "cmp ../../db/schema.sql migrations/0001_init.sql && echo 'migration matches db/schema.sql'",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "smoke:mcp": "node scripts/mcp-smoke.mjs"
+  },
+  "dependencies": {
+    "hono": "^4.13.23"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.10.3",
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "typescript": "^5.9.3",
+    "vitest": "~4.1",
+    "wrangler": "^4.171.0"
+  }
+}
