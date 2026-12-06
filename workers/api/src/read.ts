@@ -297,7 +297,7 @@ export async function getArticle(env: Env, slugOrId: string) {
 
 export async function listTopics(env: Env) {
   const { results } = await env.DB.prepare(
-    `SELECT t.id, t.slug, t.name, t.description, p.slug AS parent_slug,
+    `SELECT t.id, t.slug, t.name, t.description, t.parent_id, p.slug AS parent_slug,
        (SELECT count(*) FROM entity_topics et JOIN entities e ON e.id = et.entity_id
          WHERE et.topic_id = t.id AND e.status = 'published') AS entity_count
      FROM topics t LEFT JOIN topics p ON p.id = t.parent_id ORDER BY t.name`,
@@ -307,7 +307,7 @@ export async function listTopics(env: Env) {
 
 export async function listRegions(env: Env, kind?: string) {
   const { results } = await env.DB.prepare(
-    `SELECT g.id, g.slug, g.name, g.kind, g.iso_code, g.lat, g.lng, p.slug AS parent_slug,
+    `SELECT g.id, g.slug, g.name, g.kind, g.iso_code, g.lat, g.lng, g.parent_id, p.slug AS parent_slug,
        (SELECT count(*) FROM entities e WHERE (e.country_id = g.id OR e.region_id = g.id) AND e.status = 'published') AS entity_count
      FROM regions g LEFT JOIN regions p ON p.id = g.parent_id
      WHERE (?1 IS NULL OR g.kind = ?1) ORDER BY g.kind, g.name`,

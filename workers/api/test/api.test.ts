@@ -252,7 +252,61 @@ describe('agent API', () => {
     const c2 = await call('/v1/agent/candidates', { method: 'POST', json: { ...cand, status: 'held', reason: 'no second source' } });
     expect(c2.body).toMatchObject({ id: c1.body.id, created: false, attempts: 2 });
     const held = await call('/v1/agent/candidates?status=held');
-    expect(held.body.results.map((r: J) => r.id)).toContain(c1.body.id);
+    expect(held.body.candidates.map((r: J) => r.id)).toContain(c1.body.id);
+    // attempts < max_attempts: 2 attempts is excluded at max 2, included at max 3.
+    expect((await call('/v1/agent/candidates?status=held&max_attempts=2')).body.candidates.map((r: J) => r.id)).not.toContain(c1.body.id);
+    expect((await call('/v1/agent/candidates?status=held&max_attempts=3')).body.candidates.map((r: J) => r.id)).toContain(c1.body.id);
+    const set = await call('/v1/agent/candidates', { method: 'POST', json: { id: c1.body.id, name: cand.name, attempts: 0 } });
+    expect(set.body.attempts).toBe(0);
+  });
+});
+
+describe('agent API: shapes used by the research agent client', () => {
+  it('lookup accepts dedup_keys and returns a flat matches list; URLs compare by host + path', async () => {
+    const r = await call('/v1/agent/lookup', {
+      method: 'POST',
+      json: { names: ['CM Solar Coop'], urls: ['http://www.news.example/solar-coop/'], dedup_keys: ['greenpack-supplies|vietnam', 'nobody|x'] },
+    });
+    const flat = r.body.matches.map((m: J) => `${m.matched_on}:${m.query}:${m.id}`).sort();
+    expect(flat).toEqual([
+      'alias:CM Solar Coop:ent_T0SOLARCOOP',
+      'dedup_key:greenpack-supplies|vietnam:ent_T0GREENPACK',
+      'url:http://www.news.example/solar-coop/:ent_T0SOLARCOOP',
+    ]);
+    expect(r.body.matches[0]).toHaveProperty('website');
+  });
+
+  it('batch links inherit run_id and report a created count; articles take entity_ids and source_urls', async () => {
+    const run = (await call('/v1/agent/runs', { method: 'POST', json: {} })).body.run_id;
+    const links = await call('/v1/agent/links', {
+      method: 'POST',
+      json: { run_id: run, links: [{ from_id: 'ent_T0PERSON', to_id: 'ent_T0CAFE', relation: 'supports', documented: 1, source_url: 'https://news.example/x' }] },
+    });
+    expect(links.body.created).toBe(1);
+    const row = await env.DB.prepare(`SELECT created_run FROM links WHERE id = ?`).bind(links.body.results[0].id).first<J>();
+    expect(row!.created_run).toBe(run);
+    const art = await call('/v1/agent/articles', {
+      method: 'POST', json: { run_id: run, slug: 'weekly-1', kind: 'article', title: 'Weekly', body_md: 'x', entity_ids: ['ent_T0CAFE'], source_urls: ['https://news.example/x'] },
+    });
+    expect(art.status).toBe(201);
+    const full = (await call('/v1/articles/weekly-1')).body;
+    expect(full.entities[0].id).toBe('ent_T0CAFE');
+    expect(full.sources[0].url).toBe('https://news.example/x');
+    expect((await call(`/v1/agent/runs/${run}`, { method: 'PATCH', json: { finished: true } })).body.ok).toBe(true);
+  });
+
+  it('lists recently updated full entities with GET /v1/agent/entities?since=', async () => {
+    await env.DB.prepare(`UPDATE entities SET updated_at = '2026-01-01T00:00:00.000Z' WHERE id = 'ent_T0GREENPACK'`).run();
+    const before = new Date(Date.now() - 1000).toISOString();
+    await call('/v1/agent/entities', { method: 'POST', json: { id: 'ent_T0CAFE', name: 'Mekong Eco Cafe', pillar: 'businesses', summary: 'Now with a repair corner.' } });
+    const r = await call(`/v1/agent/entities?since=${encodeURIComponent(before)}&limit=10`);
+    expect(r.status).toBe(200);
+    const cafe = r.body.entities.find((e: J) => e.id === 'ent_T0CAFE');
+    expect(cafe.summary).toBe('Now with a repair corner.');
+    expect(cafe).toHaveProperty('links');
+    expect(cafe).toHaveProperty('sources');
+    expect(r.body.entities.map((e: J) => e.id)).not.toContain('ent_T0GREENPACK');
+    expect((await call('/v1/agent/entities?since=yesterday')).status).toBe(400);
   });
 });
 

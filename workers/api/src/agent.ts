@@ -3,6 +3,7 @@
 
 import { Hono } from 'hono';
 import { newId, dedupKey } from '../../../db/ids';
+import { getEntity } from './read';
 import {
   type Env, HttpError, bad, notFound, str, num, oneOf, optOneOf, isHttpUrl, domainOf, isGenericDomain, slugify,
   nowIso, shortQuote, safeEqual, placeholders, entityUrl, articleUrl, clampInt,
@@ -40,7 +41,8 @@ function many(b: Body, key: string): Body[] {
   const list = b[key];
   if (Array.isArray(list)) {
     if (list.length > 100) throw bad('too_many', `At most 100 ${key} per call`);
-    return list as Body[];
+    // A top-level run_id applies to every item that has none.
+    return (list as Body[]).map((item) => (b.run_id && item && typeof item === 'object' && !item.run_id ? { ...item, run_id: b.run_id } : item));
   }
   return [b];
 }
@@ -144,10 +146,28 @@ agent.patch('/runs/:id', async (c) => {
     `UPDATE runs SET finished_at = coalesce(?, finished_at), stats = coalesce(?, stats), summary = coalesce(?, summary) WHERE id = ?`,
   ).bind(finishedAt ?? null, asJson(b.stats, 'stats') ?? null, str(b.summary, 'summary', 20000) ?? null, id).run();
   const row = await c.env.DB.prepare(`SELECT * FROM runs WHERE id = ?`).bind(id).first<Row>();
-  return c.json({ run: { ...row, stats: JSON.parse((row!.stats as string) || '{}') } });
+  return c.json({ ok: true, run: { ...row, stats: JSON.parse((row!.stats as string) || '{}') } });
 });
 
 // Lookup (dedup before research) ------------------------------------------------------------
+
+/** The same page written with http/https, with/without www and trailing slash (URLs compare by host + path). */
+function urlVariants(url: string): string[] {
+  const u = url.trim();
+  let host: string, rest: string;
+  try {
+    const p = new URL(u.includes('://') ? u : `https://${u}`);
+    host = p.host.toLowerCase().replace(/^www\./, '');
+    rest = (p.pathname.replace(/\/+$/, '') + p.search);
+  } catch {
+    return [u];
+  }
+  const out = new Set<string>([u]);
+  for (const scheme of ['https://', 'http://']) for (const w of ['', 'www.']) for (const slash of ['', '/']) {
+    out.add(`${scheme}${w}${host}${rest}${rest.includes('?') ? '' : slash}`);
+  }
+  return [...out];
+}
 
 const LOOKUP_COLS = `e.id, e.slug, e.name, e.pillar, e.status, e.website, c.slug AS country`;
 const LOOKUP_FROM = `entities e LEFT JOIN regions c ON c.id = e.country_id`;
@@ -156,9 +176,29 @@ agent.post('/lookup', async (c) => {
   const b = await body(c);
   const names = (Array.isArray(b.names) ? b.names : []).filter((n): n is string => typeof n === 'string' && !!n.trim()).slice(0, 100);
   const urls = (Array.isArray(b.urls) ? b.urls : []).filter((u): u is string => typeof u === 'string' && !!u.trim()).slice(0, 100);
+  const keys = (Array.isArray(b.dedup_keys) ? b.dedup_keys : []).filter((k): k is string => typeof k === 'string' && !!k.trim()).slice(0, 100);
   const country = b.country ? await resolveCountry(c.env, b.country) : null;
   const db = c.env.DB;
   const card = (r: Row, match: string) => ({ match, entity: { ...r, url: entityUrl(c.env, r.pillar as string, r.slug as string) } });
+  // Flat list of every match, for clients that just need "is this known?".
+  const flat: Row[] = [];
+  const addFlat = (query: string, r: Row, matchedOn: string) => {
+    if (!flat.some((f) => f.query === query && f.id === r.id)) {
+      flat.push({ query, matched_on: matchedOn, id: r.id, name: r.name, slug: r.slug, pillar: r.pillar, country: r.country ?? null,
+        website: r.website ?? null, status: r.status, url: entityUrl(c.env, r.pillar as string, r.slug as string) });
+    }
+  };
+
+  const keyResults = [];
+  if (keys.length) {
+    const { results } = await db.prepare(`SELECT ${LOOKUP_COLS}, e.dedup_key FROM ${LOOKUP_FROM} WHERE e.dedup_key IN (${placeholders(keys.length)})`)
+      .bind(...keys).all<Row>();
+    for (const k of keys) {
+      const ms = results.filter((r) => r.dedup_key === k).map(({ dedup_key: _k, ...r }) => r);
+      ms.forEach((r) => addFlat(k, r, 'dedup_key'));
+      keyResults.push({ query: k, matches: ms.map((r) => card(r, 'dedup_key')) });
+    }
+  }
 
   const nameResults = [];
   for (const name of names) {
@@ -180,6 +220,7 @@ agent.post('/lookup', async (c) => {
         if (!seen.has(r.id as string)) {
           seen.add(r.id as string);
           matches.push(card(r, kind));
+          addFlat(name, r, kind);
         }
       }
     }
@@ -189,12 +230,13 @@ agent.post('/lookup', async (c) => {
   const urlResults = [];
   for (const url of urls) {
     const domain = domainOf(url);
-    const variants = [url.trim(), url.trim().replace(/\/+$/, ''), url.trim().replace(/\/*$/, '/')];
+    const variants = urlVariants(url);
+    const ph = placeholders(variants.length);
     const stmts = [
       db.prepare(`SELECT ${LOOKUP_COLS} FROM entity_sources es JOIN sources s ON s.id = es.source_id
         JOIN entities e ON e.id = es.entity_id LEFT JOIN regions c ON c.id = e.country_id
-        WHERE s.url IN (?, ?, ?)`).bind(...variants),
-      db.prepare(`SELECT ${LOOKUP_COLS} FROM ${LOOKUP_FROM} WHERE e.website IN (?, ?, ?)`).bind(...variants),
+        WHERE s.url IN (${ph})`).bind(...variants),
+      db.prepare(`SELECT ${LOOKUP_COLS} FROM ${LOOKUP_FROM} WHERE e.website IN (${ph})`).bind(...variants),
     ];
     if (domain && !isGenericDomain(domain)) {
       stmts.push(db.prepare(`SELECT ${LOOKUP_COLS} FROM ${LOOKUP_FROM}
@@ -211,12 +253,13 @@ agent.post('/lookup', async (c) => {
         if (!seen.has(r.id as string)) {
           seen.add(r.id as string);
           matches.push(card(r, kind));
+          addFlat(url, r, 'url');
         }
       }
     }
     urlResults.push({ query: url, domain, matches });
   }
-  return c.json({ names: nameResults, urls: urlResults });
+  return c.json({ matches: flat, names: nameResults, urls: urlResults, dedup_keys: keyResults });
 });
 
 // Entities upsert -------------------------------------------------------------------------
@@ -428,7 +471,8 @@ agent.post('/links', async (c) => {
   const items = many(b, 'links');
   const results = [];
   for (const item of items) results.push(await upsertLink(c.env, item));
-  return c.json(Array.isArray(b.links) ? { results } : results[0], results.some((r) => r.created) ? 201 : 200);
+  const created = results.filter((r) => r.created).length;
+  return c.json(Array.isArray(b.links) ? { created, results } : results[0], created ? 201 : 200);
 });
 
 async function upsertLink(env: Env, b: Body) {
@@ -477,9 +521,9 @@ agent.post('/articles', async (c) => {
   if (!title || !bodyMd) throw bad('missing_fields', 'title and body_md are required');
   const kind = optOneOf(b.kind, ARTICLE_KINDS, 'kind') ?? 'article';
   const runId = await runExists(env, str(b.run_id, 'run_id', 40));
-  const sources = (Array.isArray(b.sources) ? b.sources : []).map(parseSource);
+  const sources = [...(Array.isArray(b.sources) ? b.sources : []), ...(Array.isArray(b.source_urls) ? b.source_urls : [])].map(parseSource);
   const entityIds: string[] = [];
-  for (const ref of Array.isArray(b.entities) ? b.entities : []) entityIds.push(await entityIdOf(env, ref, 'entities[]'));
+  for (const ref of [...(Array.isArray(b.entities) ? b.entities : []), ...(Array.isArray(b.entity_ids) ? b.entity_ids : [])]) entityIds.push(await entityIdOf(env, ref, 'entities[]'));
   const status = optOneOf(b.status, ['published', 'held', 'hidden'] as const, 'status');
   const warnings: string[] = [];
   let regionId: string | null = null;
@@ -554,6 +598,8 @@ async function upsertCandidate(env: Env, b: Body) {
   const runId = await runExists(env, str(b.run_id, 'run_id', 40));
   const entityId = b.entity_id ? await entityIdOf(env, b.entity_id, 'entity_id') : undefined;
   const idRef = str(b.id, 'id', 40);
+  // `attempts: n` sets the count; `attempt: true` adds one.
+  const attemptsSet = num(b.attempts, 'attempts', 0, 1000);
   const existing = idRef
     ? await db.prepare(`SELECT id, attempts FROM candidates WHERE id = ?`).bind(idRef).first<Row>()
     : await db.prepare(`SELECT id, attempts FROM candidates WHERE lower(name) = lower(?) AND coalesce(url, '') = ? ORDER BY created_at DESC LIMIT 1`)
@@ -570,8 +616,8 @@ async function upsertCandidate(env: Env, b: Body) {
       `INSERT INTO candidates (id, run_id, name, url, pillar, country, payload, checks, score, status, reason, attempts, entity_id)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     ).bind(id, fields.run_id ?? null, name, url ?? null, fields.pillar ?? null, fields.country ?? null, fields.payload ?? '{}',
-      fields.checks ?? '{}', fields.score ?? null, status ?? 'new', fields.reason ?? null, b.attempt ? 1 : 0, entityId ?? null).run();
-    return { id, created: true, attempts: b.attempt ? 1 : 0 };
+      fields.checks ?? '{}', fields.score ?? null, status ?? 'new', fields.reason ?? null, attemptsSet ?? (b.attempt ? 1 : 0), entityId ?? null).run();
+    return { id, created: true, attempts: attemptsSet ?? (b.attempt ? 1 : 0) };
   }
   const set: string[] = [];
   const vals: unknown[] = [];
@@ -582,7 +628,10 @@ async function upsertCandidate(env: Env, b: Body) {
     }
   }
   // `attempt: true` counts one more processing attempt (used to stop retrying forever).
-  if (b.attempt) set.push(`attempts = attempts + 1`);
+  if (attemptsSet !== undefined) {
+    set.push(`attempts = ?`);
+    vals.push(attemptsSet);
+  } else if (b.attempt) set.push(`attempts = attempts + 1`);
   set.push(`updated_at = ?`);
   vals.push(nowIso());
   await db.prepare(`UPDATE candidates SET ${set.join(', ')} WHERE id = ?`).bind(...vals, existing.id).run();
@@ -594,10 +643,26 @@ agent.get('/candidates', async (c) => {
   const status = optOneOf(c.req.query('status'), CANDIDATE_STATUSES, 'status');
   const maxAttempts = c.req.query('max_attempts');
   const { results } = await c.env.DB.prepare(
-    `SELECT * FROM candidates WHERE (?1 IS NULL OR status = ?1) AND (?2 IS NULL OR attempts <= ?2)
+    `SELECT * FROM candidates WHERE (?1 IS NULL OR status = ?1) AND (?2 IS NULL OR attempts < ?2)
      ORDER BY updated_at DESC LIMIT ?3`,
   ).bind(status ?? null, maxAttempts ? clampInt(maxAttempts, 3, 0, 1000) : null, clampInt(c.req.query('limit'), 50, 1, 500)).all<Row>();
-  return c.json({ results: results.map((r) => ({ ...r, payload: JSON.parse((r.payload as string) || '{}'), checks: JSON.parse((r.checks as string) || '{}') })) });
+  return c.json({ candidates: results.map((r) => ({ ...r, payload: JSON.parse((r.payload as string) || '{}'), checks: JSON.parse((r.checks as string) || '{}') })) });
+});
+
+// Recent entities (full records), e.g. to write articles from database records only ---------
+
+agent.get('/entities', async (c) => {
+  const since = c.req.query('since');
+  if (since && Number.isNaN(Date.parse(since))) throw bad('invalid_since', 'since must be an ISO date');
+  const { results } = await c.env.DB.prepare(
+    `SELECT id FROM entities WHERE status = 'published' AND (?1 IS NULL OR updated_at >= ?1) ORDER BY updated_at DESC LIMIT ?2`,
+  ).bind(since ? new Date(since).toISOString() : null, clampInt(c.req.query('limit'), 50, 1, 100)).all<{ id: string }>();
+  const entities = [];
+  for (const r of results) {
+    const e = await getEntity(c.env, r.id);
+    if (e) entities.push(e);
+  }
+  return c.json({ entities });
 });
 
 // Hide / unhide (the "remove X" undo) -------------------------------------------------------

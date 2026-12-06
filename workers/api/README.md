@@ -65,14 +65,19 @@ curl -X POST $API/v1/agent/runs $H -d '{"kind":"research","brief":{"topics":["so
 # -> {"run_id":"run_..."}
 
 # 2. dedup before researching: names (+ optional country) and URLs
-curl -X POST $API/v1/agent/lookup $H -d '{"names":["Chiang Mai Solar Coop"],"urls":["https://cmsolarcoop.example"],"country":"TH"}'
-# -> {"names":[{"query","matches":[{"match":"dedup_key|alias|name","entity":{id,slug,name,pillar,status,country,url}}]}],
-#     "urls":[{"query","domain","matches":[{"match":"source_url|website|domain","entity":{...}}]}]}
+curl -X POST $API/v1/agent/lookup $H -d '{"names":["Chiang Mai Solar Coop"],"urls":["https://cmsolarcoop.example"],"dedup_keys":["chiang-mai-solar-cooperative|thailand"],"country":"TH"}'
+# -> {"matches":[{"query","matched_on":"dedup_key|alias|name|url","id","name","slug","pillar","country","website","status","url"}],
+#     "names":[{"query","matches":[{"match":"dedup_key|alias|name","entity":{...}}]}],
+#     "urls":[{"query","domain","matches":[{"match":"source_url|website|domain","entity":{...}}]}],
+#     "dedup_keys":[{"query","matches":[...]}]}
+# `matches` is the flat list; the other three group the same matches by input.
+# URLs compare by host + path (http/https, www and a trailing slash are ignored). A website domain also matches.
 # Matches include hidden entities (status shows it), so they are not researched again.
 
-# 3. track candidates (working memory). Upsert by id, or by name + url. "attempt": true adds 1 to attempts.
+# 3. track candidates (working memory). Upsert by id, or by name + url. "attempt": true adds 1 to attempts; "attempts": n sets it.
 curl -X POST $API/v1/agent/candidates $H -d '{"run_id":"run_...","name":"...","url":"...","country":"TH","checks":{"in_asia":true},"score":0.8,"status":"new","attempt":true}'
-#   batch: {"candidates":[...]} (max 100);  GET /v1/agent/candidates?status=held&max_attempts=2&limit=50
+#   batch: {"candidates":[...]} (max 100)
+#   GET /v1/agent/candidates?status=held&max_attempts=3&limit=50 -> {"candidates":[rows with payload/checks parsed]} (attempts < max_attempts)
 
 # 4. publish an entity (upsert)
 curl -X POST $API/v1/agent/entities $H -d '{
@@ -91,6 +96,7 @@ How `/v1/agent/entities` works:
 - **Matching**, in order: `id`, then the dedup key of the name and every alias (`db/ids.ts dedupKey(name, countrySlug)`; `global` when there is no country), then a name alias in the same pillar and country, then the website domain. Domains of shared platforms such as facebook.com or linktr.ee are not used for matching.
 - **New entities** need at least one source (`400 source_required`). The country must already exist (`400 unknown_country`; see `GET /v1/regions?kind=country`). Unknown topics or regions are skipped and reported in `warnings`.
 - **Updates** change only the fields that were sent. `attrs` is merged into the existing value. Sources, aliases, topics and facts are added; an identical fact (same key, value and year) is not added twice. A name is only changed when the match was by `id` or dedup key, and the old name is kept as an alias. Otherwise the new name is added as an alias.
+- **Batches**: in `{entities|links|candidates: [...]}` a top-level `run_id` applies to every item without one.
 - **Other fields**: `slug` is only set on creation. The website's domain is stored as a `domain` alias. Quotes are cut to 30 words.
 
 The other write endpoints:
@@ -98,13 +104,19 @@ The other write endpoints:
 ```bash
 # links (upsert on from + to + relation; partners_with and related_to are treated as the same link in both directions)
 curl -X POST $API/v1/agent/links $H -d '{"from":"ent_... or slug","to":"...","relation":"supplies","note":"one line of evidence","source_url":"https://...","confidence":0.7,"run_id":"run_..."}'
-#   documented defaults to 1 when a source is given, otherwise 0 (suggested). Batch: {"links":[...]}
+#   from/to also accept from_id/to_id. documented defaults to 1 when a source is given, otherwise 0 (suggested).
+#   Batch: {"run_id":"run_...","links":[...]} -> {"created":n,"results":[{id,created,from,to,relation}]}
 
-# articles (upsert by slug, made from the title if no slug is given; needs sources or entities to cite)
+# articles (upsert by slug, made from the title if no slug is given; needs sources or entities to cite;
+#   entity_ids and source_urls are accepted as aliases of entities and sources)
 curl -X POST $API/v1/agent/articles $H -d '{"title":"...","kind":"guide","summary":"...","body_md":"...","region":"thailand","entities":["slug-or-id"],"topics":["solar-energy"],"sources":["https://..."],"run_id":"run_..."}'
+
+# recent full entities (same shape as GET /v1/entities/:id), published and updated since a date, newest first
+curl "$API/v1/agent/entities?since=2026-12-01T00:00:00Z&limit=50" $H     # -> {"entities":[...]} (limit max 100)
 
 # finish the run
 curl -X PATCH $API/v1/agent/runs/run_... $H -d '{"finished":true,"stats":{"added":4,"held":2,"links":5,"articles":1},"summary":"Telegram text"}'
+# -> {"ok":true,"run":{...}}
 
 # undo: hide an entity or article by id or slug (a link id lnk_... is deleted and the deleted row is returned); unhide restores
 curl -X POST $API/v1/agent/hide $H -d '{"id":"ent_..."}'
