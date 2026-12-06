@@ -10,14 +10,14 @@
     {
       "binding": "DB",
       "database_name": "openature",
-      // Placeholder until Ivan runs `npx wrangler login` and `npx wrangler d1 create openature`.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // Created 2026-12-07 in APAC.
+      "database_id": "a3559316-ed7c-433f-bde2-ae30f0eae9ff",
       "migrations_dir": "migrations"
     }
   ],
   "vars": {
     // Public site used to build citation URLs. Change when the custom domain is live.
-    "SITE_URL": "https://alohazen.github.io/openature-site",
+    "SITE_URL": "https://openature-web.gainulin-doing.workers.dev",
     // "on" uses the Workers Cache API for public GETs; "off" disables it (tests, debugging).
     "EDGE_CACHE": "on"
   }
