@@ -58,9 +58,12 @@ interface AdminNewsletterSignup {
 type AdminTab = 'submissions' | 'research' | 'corrections' | 'signups';
 
 export const AdminPage: React.FC = () => {
-  const [token, setToken] = useState<string>(
-    () => sessionStorage.getItem('openature_editor_token') || ''
-  );
+  // Read the stored token after mount so the pre-rendered HTML and first client render match.
+  const [token, setToken] = useState<string>('');
+  useEffect(() => {
+    const stored = sessionStorage.getItem('openature_editor_token');
+    if (stored) setToken(stored);
+  }, []);
   const [passcode, setPasscode] = useState('');
   const [authError, setAuthError] = useState('');
   const [loading, setLoading] = useState(false);

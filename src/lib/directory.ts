@@ -154,7 +154,9 @@ export function formatEventDateInTimezone(iso: string | undefined, timezone: str
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return 'Schedule via organizer';
   try {
-    const formatted = new Intl.DateTimeFormat('en-GB', {
+    // Assemble from parts: engines join date and time differently ("," vs " at"), which would
+    // make pre-rendered HTML differ from the browser render.
+    const parts = new Intl.DateTimeFormat('en-GB', {
       timeZone: timezone,
       weekday: 'short',
       day: '2-digit',
@@ -162,8 +164,10 @@ export function formatEventDateInTimezone(iso: string | undefined, timezone: str
       year: 'numeric',
       hour: '2-digit',
       minute: '2-digit',
-      hour12: false,
-    }).format(date);
+      hourCycle: 'h23',
+    }).formatToParts(date);
+    const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? '';
+    const formatted = `${part('weekday')}, ${part('day')} ${part('month')} ${part('year')}, ${part('hour')}:${part('minute')}`;
     return `${formatted} (${timezone.split('/').pop()?.replace(/_/g, ' ') || timezone})`;
   } catch {
     return date.toUTCString();

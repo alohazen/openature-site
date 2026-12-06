@@ -15,18 +15,24 @@ function readStorage(): BookmarkItem[] {
 }
 
 export function useBookmarks() {
-  const [bookmarks, setBookmarks] = useState<BookmarkItem[]>(() => {
-    if (typeof window === 'undefined') return [];
-    return readStorage();
-  });
+  // Start empty so pre-rendered HTML and the first client render match (hydration),
+  // then load saved bookmarks from localStorage after mount.
+  const [bookmarks, setBookmarks] = useState<BookmarkItem[]>([]);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
+    setBookmarks(readStorage());
+    setLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!loaded) return;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(bookmarks));
     } catch {
       // Ignore storage quota issues in restricted iframes
     }
-  }, [bookmarks]);
+  }, [bookmarks, loaded]);
 
   const isBookmarked = useCallback(
     (type: BookmarkItem['type'], slug: string) =>

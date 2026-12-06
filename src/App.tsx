@@ -26,6 +26,8 @@ import { PracticeDetailPage } from './pages/PracticeDetailPage';
 import { OrganizationsPage } from './pages/OrganizationsPage';
 import { OrganizationDetailPage } from './pages/OrganizationDetailPage';
 import { SystemCatalogPage } from './pages/SystemCatalogPage';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { getPageMeta } from './seo/meta';
 import { useBookmarks } from './hooks/useBookmarks';
 import type { PillarType } from './types/ecosystem';
 
@@ -41,6 +43,15 @@ function ScrollToTop() {
     }
     window.scrollTo(0, 0);
   }, [pathname, hash]);
+  return null;
+}
+
+/** Keep the tab title in sync on client-side navigation (pre-rendered HTML already has it). */
+function DocumentTitle() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    document.title = getPageMeta(pathname).title;
+  }, [pathname]);
   return null;
 }
 
@@ -62,6 +73,7 @@ export const App: React.FC = () => {
     return (
       <>
         <ScrollToTop />
+        <DocumentTitle />
         <Routes>
           <Route path="/system" element={<SystemCatalogPage />} />
           <Route path="/system/*" element={<SystemCatalogPage />} />
@@ -73,6 +85,7 @@ export const App: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F6F3] text-[#111111]">
       <ScrollToTop />
+      <DocumentTitle />
       <Header savedCount={bookmarks.length} />
 
       <main className="flex-1">
@@ -226,7 +239,7 @@ export const App: React.FC = () => {
             }
           />
 
-          <Route path="*" element={<HomePage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
 
