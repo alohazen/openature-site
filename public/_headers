@@ -1,0 +1,9 @@
+# Cloudflare Workers static assets headers (ignored by GitHub Pages).
+/llms.txt
+  Access-Control-Allow-Origin: *
+
+/llms-full.txt
+  Access-Control-Allow-Origin: *
+
+/sitemap.xml
+  Access-Control-Allow-Origin: *

@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   // GitHub Pages serves the site from /openature-site/; set VITE_BASE=/ for a root domain.
   base: process.env.VITE_BASE || '/',
   plugins: [react(), tailwindcss()],
@@ -21,5 +21,7 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     emptyOutDir: true,
+    // The SSR bundle (dist-server/) is only used by scripts/prerender.ts at build time.
+    copyPublicDir: !isSsrBuild,
   },
-});
+}));

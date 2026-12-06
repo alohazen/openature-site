@@ -1,0 +1,41 @@
+name: Deploy to Cloudflare
+
+# Manual only until Cloudflare is connected. Needs:
+#   - repository secret CLOUDFLARE_API_TOKEN (Workers Scripts: Edit permission)
+#   - repository secret CLOUDFLARE_ACCOUNT_ID (optional if the token has access to one account)
+#   - repository variable SITE_URL, e.g. https://openature-web.<subdomain>.workers.dev or the custom domain
+# The GitHub Pages workflow (deploy.yml) keeps running on pushes to main.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: cloudflare
+      url: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Check configuration
+        run: |
+          if [ -z "${{ vars.SITE_URL }}" ]; then echo "::error::Set the repository variable SITE_URL first"; exit 1; fi
+          if [ -z "${{ secrets.CLOUDFLARE_API_TOKEN }}" ]; then echo "::error::Add the CLOUDFLARE_API_TOKEN secret first"; exit 1; fi
+      - run: bun run build
+        env:
+          VITE_BASE: /
+          SITE_URL: ${{ vars.SITE_URL }}
+          API_URL: ${{ vars.API_URL }}
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy

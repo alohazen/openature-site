@@ -455,14 +455,15 @@ async function createServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(__dirname, 'dist');
-    app.use(express.static(distPath));
+    app.use(express.static(distPath, { extensions: ['html'] }));
     app.use((req, res) => {
       if (req.path.startsWith('/api/')) {
         return res.status(404).json({ error: 'Not found' });
       }
-      const indexFile = path.join(distPath, 'index.html');
-      if (fs.existsSync(indexFile)) {
-        return res.sendFile(indexFile);
+      // Pre-rendered 404 page (contains the app, so client-only routes still render).
+      const notFoundFile = path.join(distPath, '404.html');
+      if (fs.existsSync(notFoundFile)) {
+        return res.status(404).sendFile(notFoundFile);
       }
       return res.status(404).send('Build output not found.');
     });

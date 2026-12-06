@@ -24,8 +24,8 @@ jobs:
       - run: bun run build
         env:
           VITE_BASE: /openature-site/
-      # Single-page app: let GitHub Pages serve the app for every URL.
-      - run: cp dist/index.html dist/404.html
+      # The build pre-renders every page and writes dist/404.html (the app, with a 404 title),
+      # so unknown URLs still load the app on GitHub Pages.
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

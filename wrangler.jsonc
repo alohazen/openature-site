@@ -1,0 +1,19 @@
+// Openature website on Cloudflare Workers static assets (no server code).
+// Build first: `SITE_URL=https://<your-domain> bun run build`, then `bunx wrangler dev` or `bunx wrangler deploy`.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "openature-web",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // "/about" is served from about.html, "/about/" redirects to "/about".
+    "html_handling": "auto-trailing-slash",
+    // Unknown paths get dist/404.html with HTTP 404. That page contains the full app, so routes
+    // that were not pre-rendered still render in the browser (SPA fallback), while missing
+    // entities and typos return a real 404 to crawlers.
+    "not_found_handling": "404-page"
+  },
+  // Default *.workers.dev URL until a custom domain is connected (see docs/IMPLEMENTATION.md, workstream E).
+  "workers_dev": true,
+  "observability": { "enabled": true }
+}
