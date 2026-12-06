@@ -1,0 +1,4 @@
+logs/
+outbox/
+.run.lock
+mock-state.json

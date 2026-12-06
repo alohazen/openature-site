@@ -1,0 +1,63 @@
+{
+  "contact": "https://github.com/alohazen/openature-site",
+  "limits": {
+    "briefQueries": 10,
+    "newsQueries": 3,
+    "reportQueries": 2,
+    "resultsPerQuery": 8,
+    "maxCandidatesPerRun": 40,
+    "maxDeepResearchPerRun": 15,
+    "maxHeldRetriesPerRun": 10,
+    "maxAttempts": 3,
+    "maxPagesPerCandidate": 3,
+    "pageChars": 12000,
+    "articlesPerWeek": 2,
+    "minRecordsPerArticle": 3,
+    "runTimeLimitMinutes": 90
+  },
+  "thresholds": {
+    "inAsia": 0.7,
+    "realEntity": 0.7,
+    "sustainability": 0.65,
+    "credibleSource": 0.6,
+    "evidenceToResearch": 4,
+    "evidenceToPublish": 6,
+    "publishConfidence": 0.7
+  },
+  "models": {
+    "decisions": "typesafe/jev-1.13",
+    "decisionsUrl": "https://openrouter.ai/api/alpha/decisions",
+    "chat": [
+      "nvidia/nemotron-3.5-super-vl:free",
+      "baidu/ernie-5.5-flash-preview:free",
+      "nvidia/nemotron-3-ultra-550b-a55b:free"
+    ],
+    "ollama": "qwen3.5:9b",
+    "chatTimeoutSeconds": 120,
+    "ollamaTimeoutSeconds": 600
+  },
+  "politeness": {
+    "userAgent": "OpenatureResearchBot/0.1 (+https://github.com/alohazen/openature-site)",
+    "perHostDelayMs": 3000,
+    "fetchTimeoutMs": 20000,
+    "maxBytes": 2000000
+  },
+  "rss": [
+    "https://www.eco-business.com/feeds/news/",
+    "https://news.mongabay.com/feed/",
+    "https://www.thethirdpole.net/en/feed/",
+    "https://dialogue.earth/en/feed/"
+  ],
+  "fallbackTopics": [
+    "solar-energy", "circular-economy", "zero-waste", "regenerative-agriculture", "sustainable-tourism",
+    "eco-building", "clean-transport", "conservation", "sustainable-fashion", "water"
+  ],
+  "fallbackCountries": [
+    "thailand", "vietnam", "indonesia", "malaysia", "philippines", "singapore", "cambodia", "laos",
+    "india", "japan", "south-korea", "taiwan", "sri-lanka", "nepal", "bangladesh"
+  ],
+  "notify": {
+    "outboxDir": "outbox",
+    "command": null
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "openature-research-agent",
+  "private": true,
+  "type": "module",
+  "description": "Autonomous research agent for Openature (workstream D). Runs on the VPS with bun.",
+  "scripts": {
+    "run": "bun src/main.ts run",
+    "dry-run": "bun src/main.ts run --dry-run",
+    "mock": "bun src/mock-api.ts",
+    "test": "bun test",
+    "typecheck": "bunx tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "typescript": "^7.0.2"
+  }
+}
