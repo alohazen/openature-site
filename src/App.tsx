@@ -16,7 +16,7 @@ import { AboutPage } from './pages/AboutPage';
 import { SubmitPage } from './pages/SubmitPage';
 import { SavedPage } from './pages/SavedPage';
 import { AdminPage } from './pages/AdminPage';
-import { ContactPage, PrivacyPage, TermsPage } from './pages/StaticInfoPages';
+import { ContactPage, CreditsPage, PrivacyPage, TermsPage } from './pages/StaticInfoPages';
 import { ExplorePage } from './pages/ExplorePage';
 import { CityHubPage } from './pages/CityHubPage';
 import { EventsPage } from './pages/EventsPage';
@@ -179,6 +179,7 @@ export const App: React.FC = () => {
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/terms" element={<TermsPage />} />
+          <Route path="/credits" element={<CreditsPage />} />
 
           {/* Bookmarks & Protected Editorial Queue */}
           <Route

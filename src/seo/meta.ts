@@ -357,6 +357,7 @@ const STATIC_PAGES: Record<string, { title: string; description: string; noindex
   '/contact': { title: 'Contact', description: 'Contact the Openature team.' },
   '/privacy': { title: 'Privacy', description: 'How Openature handles personal data.' },
   '/terms': { title: 'Terms', description: 'Terms of use for Openature.' },
+  '/credits': { title: 'Sources and credits', description: 'The open data, sources and tools behind Openature, with their licences.' },
   '/saved': { title: 'Saved', description: 'Records you saved on this device.', noindex: true },
   '/admin': { title: 'Admin', description: 'Openature editorial queue.', noindex: true },
   '/system': { title: 'Design system', description: 'Openature UI block catalog.', noindex: true },
