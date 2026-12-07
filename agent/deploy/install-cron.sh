@@ -6,7 +6,7 @@
 #   deploy/install-cron.sh off   -> removes the schedule
 set -eu
 MODE="${1:-dry}"
-AGENT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+AGENT_DIR="$(cd "$(dirname "$0")/.." && pwd -P)"  # real path, not the ~/claude-code symlink
 case "$MODE" in
   dry)  ARGS="--dry-run" ;;
   mock) ARGS="--dry-run --mock" ;;

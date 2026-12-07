@@ -132,11 +132,12 @@ the same validation (a source is required, quotes must be under 30 words, the co
 
 ```
 /home/gainclaude/.bun/bin/bun                      bun 1.4.2 (official release, checksum verified)
-/home/gainclaude/claude-code/openature/agent/      this folder (+ ../db/ids.ts)
+/home/OS-GAIN/workspaces/openature/agent/          this folder (+ ../db/ids.ts, ../site/ = the repo)
+                                                   ~/claude-code/openature is a symlink to it
 /home/gainclaude/.config/openature-agent/env       secrets, mode 600
 ```
 
-- Deploy with `rsync -a --exclude node_modules --exclude logs --exclude outbox agent db OS-GAIN-Claude:claude-code/openature/`.
+- Deploy with `rsync -a --exclude node_modules --exclude logs --exclude outbox agent db OS-GAIN-Claude:/home/OS-GAIN/workspaces/openature/`.
 - `deploy/install-cron.sh dry|mock|live|off` manages the crontab entry: Monday and Thursday at 02:00 Bangkok
   time (19:00 UTC on Sunday and Wednesday; the VPS clock is UTC), through `deploy/run.sh`.
 - Until Ivan approves real writes, the schedule is `dry`: it reads the live API and writes nothing.
@@ -148,9 +149,8 @@ on localhost needs a token, so the agent does not send anything itself. It write
 (`latest.txt` after each real run). Two ways to deliver it, both needing Ivan:
 
 1. **Hermes cron job (recommended)**: ask Jeison to add a Hermes cron job for Mon/Thu 08:00 Bangkok that
-   reads `/home/gainclaude/claude-code/openature/agent/outbox/latest.txt` and sends it as-is when it is new.
-   Hermes must be able to read the file: `chmod o+x /home/gainclaude` (lets others pass through the folder,
-   not list it). `claude-code/` is already readable.
+   reads `/home/OS-GAIN/workspaces/openature/agent/outbox/latest.txt` and sends it as-is when it is new.
+   Hermes can already read it: the folders down to `openature/` belong to `hermes`, and `outbox/` is readable.
 2. **Command hook**: set `notify.command` in `config.json` to a command that reads the summary on stdin and
    sends it, for example a small Hermes "send message" wrapper that root installs for `gainclaude`. Then
    add `--notify` to the live cron line.
