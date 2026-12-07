@@ -46,8 +46,9 @@ export async function quickCheck(d: Decider, cfg: Config, lead: Lead, topicSlugs
   const topics = topicSlugs.slice(0, 40);
   const questions: Record<string, Question> = {
     in_asia: { type: 'noul', instructions: 'Is this based in, or about something located in, Asia (East, South-East, South or Central Asia)?' },
-    real_entity: { type: 'noul', instructions: 'Is this one specific, real, named organisation, person, place, event or publication (not a general concept, a country, a list or a news topic)?' },
-    sustainability: { type: 'noul', instructions: 'Is sustainability (environment, climate, circular economy, conservation, regenerative practice, social impact) central to what it does?' },
+    real_entity: { type: 'noul', instructions: 'Is this one specific, real, named organisation, person, place, event or publication (not a general concept, a country, a list, a news topic or a news headline)?' },
+    // A screening question on a short snippet: the final check asks again, with the full sources.
+    sustainability: { type: 'noul', instructions: 'From this evidence, is it plausibly sustainability-related: is sustainability (environment, climate, circular economy, recycled or natural materials, conservation, regenerative farming, community development, social impact) part of what it does, or is it presented in a sustainability context such as a sustainability expo, an eco market or conservation news? Answer no for ordinary hotels, schools, universities, companies or people with no sustainability angle in the evidence.' },
     pillar: { type: 'choice', instructions: 'Which kind of record is this?', criteria: PILLAR_CRITERIA },
     topic: { type: 'choice', instructions: 'Which topic fits it best?', criteria: Object.fromEntries(topics.map((t) => [t, t.replace(/-/g, ' ')])) },
     evidence: { type: 'score', instructions: 'How well does the available evidence document that it exists and what it does?', criteria: EVIDENCE_LEVELS },
@@ -76,16 +77,18 @@ export async function finalCheck(d: Decider, cfg: Config, recordText: string, so
     supported: { type: 'noul', instructions: 'Is every statement in the RECORD supported by the SOURCES text (nothing invented or exaggerated)?' },
     credible_source: { type: 'noul', instructions: 'Is at least one of the SOURCES credible for this record (the official website, a reputable news outlet, an NGO, government, academic or Wikipedia page), rather than spam, an ad or an unrelated page?' },
     in_asia: { type: 'noul', instructions: 'Do the SOURCES show that it is based in or located in Asia?' },
+    sustainability: { type: 'noul', instructions: 'Do the SOURCES show that sustainability is a real part of what it does or what it is about (for example natural or recycled materials, waste reduction, conservation, renewable energy, regenerative farming, community development)?' },
     evidence: { type: 'score', instructions: 'How well do the SOURCES document that it exists and what it does?', criteria: EVIDENCE_LEVELS },
   };
   const r: Decision | null = await d.decide(`RECORD:\n${recordText}\n\nSOURCES:\n${sourcesText}`.slice(0, 24000), questions);
   if (!r) return { publish: false, reason: 'checks unavailable', evidence: 0, confidence: 0, checks: {} };
   const t = cfg.thresholds;
-  const v = { supported: yes(r, 'supported'), credible_source: yes(r, 'credible_source'), in_asia: yes(r, 'in_asia'), evidence: score(r, 'evidence') };
+  const v = { supported: yes(r, 'supported'), credible_source: yes(r, 'credible_source'), in_asia: yes(r, 'in_asia'), sustainability: yes(r, 'sustainability'), evidence: score(r, 'evidence') };
   const fails: string[] = [];
   if (v.supported < t.publishConfidence) fails.push(`not fully supported by sources (${v.supported.toFixed(2)})`);
   if (v.credible_source < t.credibleSource) fails.push('no credible source');
   if (v.in_asia < t.inAsia) fails.push('Asia not confirmed');
+  if (v.sustainability < t.sustainability) fails.push('sustainability not shown in sources');
   if (v.evidence < t.evidenceToPublish) fails.push(`evidence ${v.evidence.toFixed(1)} < ${t.evidenceToPublish}`);
   const confidence = Math.round(Math.min(v.supported, v.credible_source, v.in_asia) * 100) / 100;
   return { publish: !fails.length, reason: fails.join('; ') || 'passed', evidence: v.evidence, confidence, checks: { ...v, via: r.via } };

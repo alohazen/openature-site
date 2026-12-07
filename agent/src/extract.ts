@@ -54,6 +54,7 @@ export type Extracted = {
 const SYSTEM = `You extract database records for Openature, a source-linked database of sustainability in Asia.
 Rules:
 - Use ONLY the numbered SOURCES. Never add facts from memory. If something is not in the sources, leave it out or null.
+- name: the proper name of the organisation, person, place, event or publication, as short as the sources allow. Never a headline or a sentence.
 - Plain, neutral English. No marketing words ("leading", "innovative", "best").
 - summary: 1-2 sentences. description: 2-5 sentences on what it does, where, since when (if stated).
 - facts: concrete numbers or dates only (capacity, area, people, year founded, tonnes, etc.) with unit and year when stated, and the source number.
@@ -94,6 +95,8 @@ export function verifyExtraction(v: any, g: Gathered, countries: Region[], place
   const page = (n: unknown) => g.pages.find((p) => p.n === srcNum(n));
   const allText = norm(g.pages.map((p) => `${p.title ?? ''} ${p.text ?? ''}`).join(' '));
   if (!v?.name || !v.summary) return null;
+  // A name is a name, not a headline or a sentence.
+  if (String(v.name).length > 90 || String(v.name).split(/\s+/).length > 12) return null;
   const pillar: Pillar = PILLARS.includes(v.pillar) ? v.pillar : 'businesses';
   if (!PILLARS.includes(v.pillar)) dropped.push(`pillar ${v.pillar}`);
   const country = countries.find((c) => c.slug === v.country)?.slug;

@@ -45,6 +45,10 @@ describe('verifyExtraction (never invent facts)', () => {
     title: 'Green Refill Station', text: 'Green Refill Station is a refill shop in Chiang Mai founded in 2019. We have saved 12,000 plastic bottles. Bring your own jar and pay by weight.' }] };
   const base = { name: 'Green Refill Station', pillar: 'businesses', summary: 'A refill shop.', country: 'thailand', region: 'chiang-mai', topics: ['zero-waste', 'made-up'] };
 
+  test('rejects a headline instead of a name', () => {
+    expect(verifyExtraction({ ...base, name: 'Green Refill Station is a refill shop in Chiang Mai founded in 2019 that saves bottles' }, g, countries, places, ['zero-waste'])).toBeNull();
+  });
+
   test('accepts source labels written as "S1" or "[S1]"', () => {
     const r = verifyExtraction({ ...base,
       facts: [{ key: 'bottles_saved', value: '12,000', source: 'S1' }],
