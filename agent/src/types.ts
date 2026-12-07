@@ -17,7 +17,7 @@ export type Lead = {
   url?: string;           // page that mentions it (evidence)
   website?: string;       // its own site, if known
   snippet: string;
-  via: 'wikipedia' | 'osm' | 'rss' | 'gdelt' | 'held';
+  via: 'wikipedia' | 'osm' | 'rss' | 'gdelt' | 'held' | 'fieldbook';
   country?: string;       // region slug
   region?: string;        // region slug (city)
   topic?: string;         // topic slug from the brief

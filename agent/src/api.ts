@@ -13,6 +13,7 @@ export interface AgentApi {
   addLinks(runId: string, links: LinkIn[]): Promise<number>;
   saveCandidate(c: CandidateIn): Promise<string>;
   heldCandidates(maxAttempts: number, limit: number): Promise<(CandidateIn & { id: string })[]>;
+  newCandidates(maxAttempts: number, limit: number): Promise<(CandidateIn & { id: string })[]>;
   recentEntities(sinceIso: string, limit: number): Promise<EntityOut[]>;
   recentArticles(limit: number): Promise<{ slug: string; kind: string; title: string; published_at?: string | null }[]>;
   addArticle(a: ArticleIn): Promise<{ id: string; slug: string }>;
@@ -59,11 +60,13 @@ export class HttpApi implements AgentApi {
     return (await this.req<{ created: number }>('POST', '/v1/agent/links', { run_id, links })).created ?? 0;
   }
   async saveCandidate(c: CandidateIn) { return (await this.req<{ id: string }>('POST', '/v1/agent/candidates', c)).id; }
-  async heldCandidates(maxAttempts: number, limit: number) {
+  private async candidates(status: string, maxAttempts: number, limit: number) {
     try {
-      return (await this.req<{ candidates: (CandidateIn & { id: string })[] }>('GET', `/v1/agent/candidates?status=held&max_attempts=${maxAttempts}&limit=${limit}`)).candidates ?? [];
-    } catch (e) { this.log.warn('api.held_unavailable', { error: String(e) }); return []; }
+      return (await this.req<{ candidates: (CandidateIn & { id: string })[] }>('GET', `/v1/agent/candidates?status=${status}&max_attempts=${maxAttempts}&limit=${limit}`)).candidates ?? [];
+    } catch (e) { this.log.warn('api.candidates_unavailable', { status, error: String(e) }); return []; }
   }
+  heldCandidates(maxAttempts: number, limit: number) { return this.candidates('held', maxAttempts, limit); }
+  newCandidates(maxAttempts: number, limit: number) { return this.candidates('new', maxAttempts, limit); }
   async recentEntities(since: string, limit: number) {
     try {
       return (await this.req<{ entities: EntityOut[] }>('GET', `/v1/agent/entities?since=${encodeURIComponent(since)}&limit=${limit}`)).entities ?? [];
@@ -105,6 +108,7 @@ export class DryRunApi implements AgentApi {
   async addLinks(run_id: string, links: LinkIn[]) { if (links.length) this.record('POST /v1/agent/links', { run_id, links }); return links.length; }
   async saveCandidate(c: CandidateIn) { this.record('POST /v1/agent/candidates', c); return c.id ?? newId('cnd'); }
   heldCandidates(m: number, l: number) { return this.read((a) => a.heldCandidates(m, l), []); }
+  newCandidates(m: number, l: number) { return this.read((a) => a.newCandidates(m, l), []); }
   async recentEntities(since: string, limit: number) {
     const real = await this.read((a) => a.recentEntities(since, limit), [] as EntityOut[]);
     return [...this.fakeEntities, ...real].slice(0, limit);

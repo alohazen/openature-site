@@ -67,7 +67,8 @@ async function main() {
   stats.run_id = runId;
   log.start(runId);
   log.info('run.start', { run_id: runId, dry, api: base, topics: topics.length, regions: regions.length, queries: brief.queries.length });
-  if (decider.jevDisabled) stats.notes.push(`Jev checks off (${decider.jevDisabled}); used a free model instead.`);
+  log.info('run.models', { provider: env.LLM_PROVIDER, claude: cfg.models.claude?.bin ?? null });
+  if (env.LLM_PROVIDER === 'openrouter' && decider.jevDisabled) stats.notes.push(`Jev checks off (${decider.jevDisabled}); used a free model instead.`);
 
   const ctx = { api, cfg, log, fetcher, llm, decider, deadline: started.getTime() + cfg.limits.runTimeLimitMinutes * 60000, maxLeads: opt('--max-leads') ? Number(opt('--max-leads')) : undefined };
   try {
@@ -84,13 +85,19 @@ async function main() {
       if (a.skipped) log.info('articles.skipped', { reason: a.skipped });
     } catch (e) { stats.errors++; log.error('articles.error', { error: String(e) }); }
   }
-  if (decider.jevDisabled && !stats.notes.some((n) => n.startsWith('Jev'))) stats.notes.push(`Jev checks off (${decider.jevDisabled}); used a free model instead.`);
+  if (env.LLM_PROVIDER === 'openrouter' && decider.jevDisabled && !stats.notes.some((n) => n.startsWith('Jev'))) stats.notes.push(`Jev checks off (${decider.jevDisabled}); used a free model instead.`);
+  if (llm.claude) {
+    const c = llm.claude.stats;
+    if (llm.claude.disabled) stats.notes.push(`Claude stopped during the run (${llm.claude.disabled}); the rest used the free models.`);
+    else if (c.failures) stats.notes.push(`Claude failed ${c.failures} of ${c.calls} calls; those used the free models.`);
+    log.info('claude.usage', { calls: c.calls, failures: c.failures, by_model: c.byModel, seconds: Math.round(c.seconds), equivalent_usd: Math.round(c.equivUsd * 100) / 100 });
+  }
   stats.jev_cost_usd = Math.round((decider.stats.costUsd + llm.usage.costUsd) * 10000) / 10000;
-  stats.llm_calls = llm.usage.calls;
+  stats.llm_calls = llm.usage.calls + (llm.claude?.stats.calls ?? 0);
   stats.finished_at = new Date().toISOString();
 
   const text = summaryText(stats);
-  await api.finishRun(runId, { ...stats, decider: decider.stats, llm: llm.usage }, text);
+  await api.finishRun(runId, { ...stats, decider: decider.stats, llm: llm.usage, claude: llm.claude?.stats ?? null }, text);
   const d = deliver(cfg, stats, text, flag('--notify'));
   log.info('run.finish', { published: stats.published, held: stats.held, rejected: stats.rejected, articles: stats.articles, outbox: d.outbox, sent: d.sent });
 

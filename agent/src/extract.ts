@@ -54,6 +54,7 @@ export type Extracted = {
 const SYSTEM = `You extract database records for Openature, a source-linked database of sustainability in Asia.
 Rules:
 - Use ONLY the numbered SOURCES. Never add facts from memory. If something is not in the sources, leave it out or null.
+- name: the proper name of the organisation, person, place, event or publication, as short as the sources allow. Never a headline or a sentence.
 - Plain, neutral English. No marketing words ("leading", "innovative", "best").
 - summary: 1-2 sentences. description: 2-5 sentences on what it does, where, since when (if stated).
 - facts: concrete numbers or dates only (capacity, area, people, year founded, tonnes, etc.) with unit and year when stated, and the source number.
@@ -83,14 +84,19 @@ Return JSON:
   return verifyExtraction(r.value, g, countries, places, topicSlugs);
 }
 
+/** The prompt labels pages [S1], [S2]…; models answer 1, "1", "S1" or "[S1]". */
+export const srcNum = (x: unknown): number => Number(String(x ?? '').trim().replace(/^\[?s/i, '').replace(/\]$/, ''));
+
 const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
 /** Remove anything the sources cannot back: quotes not found verbatim, facts whose value is not in their source, unknown slugs. */
 export function verifyExtraction(v: any, g: Gathered, countries: Region[], places: Region[], topicSlugs: string[]): Extracted | null {
   const dropped: string[] = [];
-  const page = (n: number) => g.pages.find((p) => p.n === Number(n));
+  const page = (n: unknown) => g.pages.find((p) => p.n === srcNum(n));
   const allText = norm(g.pages.map((p) => `${p.title ?? ''} ${p.text ?? ''}`).join(' '));
   if (!v?.name || !v.summary) return null;
+  // A name is a name, not a headline or a sentence.
+  if (String(v.name).length > 90 || String(v.name).split(/\s+/).length > 12) return null;
   const pillar: Pillar = PILLARS.includes(v.pillar) ? v.pillar : 'businesses';
   if (!PILLARS.includes(v.pillar)) dropped.push(`pillar ${v.pillar}`);
   const country = countries.find((c) => c.slug === v.country)?.slug;
@@ -104,7 +110,7 @@ export function verifyExtraction(v: any, g: Gathered, countries: Region[], place
     const p = page(q?.source); const ok = p && typeof q.quote === 'string' && q.quote.split(/\s+/).length <= 30 && norm(p.text ?? '').includes(norm(q.quote));
     if (!ok) dropped.push(`quote "${String(q?.quote).slice(0, 40)}"`);
     return ok;
-  }).map((q: any) => ({ source: Number(q.source), quote: shortQuote(q.quote)! }));
+  }).map((q: any) => ({ source: srcNum(q.source), quote: shortQuote(q.quote)! }));
 
   const facts: FactIn[] = (Array.isArray(v.facts) ? v.facts : []).flatMap((f: any) => {
     const p = page(f?.source);
@@ -121,7 +127,7 @@ export function verifyExtraction(v: any, g: Gathered, countries: Region[], place
     const ok = x?.name && RELATIONS.includes(x.relation) && page(x.source) && norm(page(x.source)!.text ?? '').includes(norm(x.name));
     if (!ok && x?.name) dropped.push(`related ${x.name}`);
     return ok;
-  }).slice(0, 10);
+  }).map((x: any) => ({ ...x, source: srcNum(x.source) })).slice(0, 10);
 
   const topics = (Array.isArray(v.topics) ? v.topics : []).filter((t: string) => topicSlugs.includes(t)).slice(0, 3);
   let website: string | null = null;

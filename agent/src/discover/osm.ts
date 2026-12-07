@@ -13,6 +13,18 @@ export const OSM_FILTERS: Record<string, string[]> = {
   'eco-building': ['["building:material"~"bamboo|earth|adobe|rammed_earth"]'],
 };
 
+const KEYWORDS: [RegExp, string][] = [
+  [/zero.?waste|waste|refill/, 'zero-waste'], [/circular|repair|reuse/, 'circular-economy'], [/fashion|textile|materials/, 'sustainable-fashion'],
+  [/food|farm|agri|organic/, 'regenerative-agriculture'], [/energy|solar|climate.?(and.?)?tech/, 'solar-energy'],
+  [/nature|biodiversity|restoration|conservation|forest/, 'conservation'], [/touris|hospitality/, 'sustainable-tourism'],
+  [/architecture|building|places.?design/, 'eco-building'],
+];
+/** Tag filters for a database topic slug (exact key, or matched by keywords such as "waste-circular" or "food-farming"). */
+export function osmFiltersFor(topic: string): string[] {
+  if (OSM_FILTERS[topic]) return OSM_FILTERS[topic];
+  return [...new Set(KEYWORDS.filter(([re]) => re.test(topic)).flatMap(([, k]) => OSM_FILTERS[k]))];
+}
+
 /** OSM area id for a country (ISO code) or for a city via Nominatim. */
 async function areaClause(f: Fetcher, place: { name: string; iso?: string | null; kind: string }): Promise<string | null> {
   if (place.kind === 'country' && place.iso) return `area["ISO3166-1"="${place.iso}"][admin_level=2]->.a;`;
@@ -25,8 +37,8 @@ async function areaClause(f: Fetcher, place: { name: string; iso?: string | null
 export async function osmLeads(
   f: Fetcher, topic: string, place: { name: string; iso?: string | null; kind: string }, limit: number, hint: Partial<Lead>,
 ): Promise<Lead[]> {
-  const filters = OSM_FILTERS[topic];
-  if (!filters) return [];
+  const filters = osmFiltersFor(topic);
+  if (!filters.length) return [];
   const area = await areaClause(f, place);
   if (!area) return [];
   const body = `[out:json][timeout:60];${area}(${filters.map((x) => `nwr${x}["name"](area.a);`).join('')});out center tags ${limit * 3};`;

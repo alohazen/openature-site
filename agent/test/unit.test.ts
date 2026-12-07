@@ -45,6 +45,21 @@ describe('verifyExtraction (never invent facts)', () => {
     title: 'Green Refill Station', text: 'Green Refill Station is a refill shop in Chiang Mai founded in 2019. We have saved 12,000 plastic bottles. Bring your own jar and pay by weight.' }] };
   const base = { name: 'Green Refill Station', pillar: 'businesses', summary: 'A refill shop.', country: 'thailand', region: 'chiang-mai', topics: ['zero-waste', 'made-up'] };
 
+  test('rejects a headline instead of a name', () => {
+    expect(verifyExtraction({ ...base, name: 'Green Refill Station is a refill shop in Chiang Mai founded in 2019 that saves bottles' }, g, countries, places, ['zero-waste'])).toBeNull();
+  });
+
+  test('accepts source labels written as "S1" or "[S1]"', () => {
+    const r = verifyExtraction({ ...base,
+      facts: [{ key: 'bottles_saved', value: '12,000', source: 'S1' }],
+      quotes: [{ source: '[S1]', quote: 'Bring your own jar and pay by weight.' }],
+      related: [{ name: 'Chiang Mai', relation: 'located_in', source: 'S1' }],
+    }, g, countries, places, ['zero-waste'])!;
+    expect(r.facts).toHaveLength(1);
+    expect(r.quotes).toEqual([{ source: 1, quote: 'Bring your own jar and pay by weight.' }]);
+    expect(r.related[0].source).toBe(1);
+  });
+
   test('keeps supported facts and quotes, drops invented ones', () => {
     const r = verifyExtraction({ ...base,
       facts: [{ key: 'bottles_saved', value: '12,000', unit: 'bottles', source: 1 }, { key: 'employees', value: '45', source: 1 }, { key: 'founded', value: '2019', year: 2019, source: 2 }],
@@ -72,5 +87,19 @@ describe('brief', () => {
     expect(a.queries.length).toBe(cfg.limits.briefQueries);
     expect(a.queries.every((q) => s.regions.some((r) => r.slug === q.country && r.kind === 'country'))).toBe(true);
     expect(JSON.stringify(a.queries)).not.toBe(JSON.stringify(b.queries));
+  });
+});
+
+describe('discovery helpers', () => {
+  test('OSM filters match database topic slugs by keyword', async () => {
+    const { osmFiltersFor } = await import('../src/discover/osm.ts');
+    expect(osmFiltersFor('waste-circular').length).toBeGreaterThan(0);
+    expect(osmFiltersFor('food-farming').length).toBeGreaterThan(0);
+    expect(osmFiltersFor('education')).toEqual([]);
+  });
+  test('interleave takes one lead per source in turn', async () => {
+    const { interleave } = await import('../src/research.ts');
+    const l = (n: string) => ({ name: n, snippet: '', via: 'osm' as const });
+    expect(interleave([[l('a1'), l('a2'), l('a3')], [l('b1')], [l('c1'), l('c2')]]).map((x) => x.name)).toEqual(['a1', 'b1', 'c1', 'a2', 'c2', 'a3']);
   });
 });

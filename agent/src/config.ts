@@ -9,13 +9,15 @@ export type Config = {
   limits: Record<
     | 'briefQueries' | 'newsQueries' | 'reportQueries' | 'resultsPerQuery' | 'maxCandidatesPerRun'
     | 'maxDeepResearchPerRun' | 'maxHeldRetriesPerRun' | 'maxAttempts' | 'maxPagesPerCandidate'
-    | 'pageChars' | 'articlesPerWeek' | 'minRecordsPerArticle' | 'runTimeLimitMinutes', number>;
+    | 'pageChars' | 'articlesPerWeek' | 'minRecordsPerArticle' | 'runTimeLimitMinutes' | 'fieldbookPerRun', number>;
   thresholds: Record<
     | 'inAsia' | 'realEntity' | 'sustainability' | 'credibleSource' | 'evidenceToResearch'
     | 'evidenceToPublish' | 'publishConfidence', number>;
   models: {
     decisions: string; decisionsUrl: string; chat: string[]; ollama: string | null;
     chatTimeoutSeconds: number; ollamaTimeoutSeconds: number;
+    /** Claude Code headless (`claude -p`) on the subscription login. model null = Claude Code's default model. */
+    claude?: { bin: string; model: string | null; checkModel: string | null; timeoutSeconds: number; retries: number; workDir?: string | null };
   };
   politeness: { userAgent: string; perHostDelayMs: number; fetchTimeoutMs: number; maxBytes: number };
   rss: string[];
@@ -24,7 +26,12 @@ export type Config = {
   notify: { outboxDir: string; command: string | null };
 };
 
+export type Provider = 'claude' | 'openrouter' | 'ollama';
+
 export type Env = {
+  /** claude (default): Claude Code headless; openrouter: Jev + free OpenRouter models; ollama: local model only. */
+  LLM_PROVIDER: Provider;
+  CLAUDE_BIN?: string;
   OPENROUTER_API_KEY?: string;
   OPENATURE_API_URL: string;
   AGENT_TOKEN?: string;
@@ -43,7 +50,10 @@ export function loadEnv(path = process.env.AGENT_ENV_FILE ?? join(process.env.HO
       if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^['"]|['"]$/g, '');
     }
   }
+  const p = (process.env.LLM_PROVIDER || 'claude').toLowerCase();
   return {
+    LLM_PROVIDER: (['claude', 'openrouter', 'ollama'].includes(p) ? p : 'claude') as Provider,
+    CLAUDE_BIN: process.env.CLAUDE_BIN || undefined,
     OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY || undefined,
     OPENATURE_API_URL: process.env.OPENATURE_API_URL || 'http://127.0.0.1:8788',
     AGENT_TOKEN: process.env.AGENT_TOKEN || undefined,
