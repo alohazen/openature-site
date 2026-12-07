@@ -35,7 +35,14 @@
     ],
     "ollama": "qwen3.5:9b",
     "chatTimeoutSeconds": 120,
-    "ollamaTimeoutSeconds": 600
+    "ollamaTimeoutSeconds": 600,
+    "claude": {
+      "bin": "/home/gainclaude/.local/bin/claude",
+      "model": null,
+      "checkModel": "haiku",
+      "timeoutSeconds": 300,
+      "retries": 1
+    }
   },
   "politeness": {
     "userAgent": "OpenatureResearchBot/0.1 (+https://github.com/alohazen/openature-site)",

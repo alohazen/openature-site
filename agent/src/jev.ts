@@ -17,7 +17,8 @@ export type Answer =
 export type Decision = { answers: Record<string, Answer>; via: string; cost: number };
 
 /**
- * Typed yes/no, choice and score checks. First choice: TypeSafe Jev via OpenRouter's alpha Decisions API
+ * Typed yes/no, choice and score checks. With LLM_PROVIDER=claude they go to Claude (Haiku) as a JSON prompt.
+ * With LLM_PROVIDER=openrouter the first choice is TypeSafe Jev via OpenRouter's alpha Decisions API
  * (a fraction of a cent per candidate). When there is no key, no credit (402) or any error, the same
  * questions go to a free chat model that must answer in JSON. A missing answer fails closed.
  */
@@ -25,7 +26,8 @@ export class Decider {
   jevDisabled: string | null = null;
   stats = { jev: 0, fallback: 0, failed: 0, costUsd: 0 };
   constructor(private cfg: Config['models'], private env: Env, private llm: LLM, private log: RunLog) {
-    if (!env.OPENROUTER_API_KEY) this.jevDisabled = 'no OPENROUTER_API_KEY';
+    if (env.LLM_PROVIDER !== 'openrouter') this.jevDisabled = `provider ${env.LLM_PROVIDER}`;
+    else if (!env.OPENROUTER_API_KEY) this.jevDisabled = 'no OPENROUTER_API_KEY';
   }
 
   async decide(state: string, questions: Record<string, Question>): Promise<Decision | null> {
@@ -70,7 +72,7 @@ export class Decider {
     });
     const system = 'You are a strict fact checker for a sustainability database about Asia. Judge only from the evidence given. If the evidence does not show something, answer low. Reply with one JSON object and nothing else.';
     const user = `EVIDENCE:\n${state}\n\nAnswer these questions. Return JSON with exactly these keys:\n${lines.join('\n')}`;
-    const r = await this.llm.json<Record<string, unknown>>(system, user, { maxTokens: 400, validate: (v) => typeof v === 'object' && !Array.isArray(v) });
+    const r = await this.llm.json<Record<string, unknown>>(system, user, { maxTokens: 400, tier: 'check', validate: (v) => typeof v === 'object' && !Array.isArray(v) });
     if (!r) { this.stats.failed++; return null; }
     this.stats.fallback++;
     const answers: Record<string, Answer> = {};

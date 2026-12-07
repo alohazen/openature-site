@@ -1,25 +1,43 @@
 import type { Config, Env } from './config.ts';
 import type { RunLog } from './log.ts';
 import { parseJsonLoose } from './util.ts';
+import { ClaudeCli, type Runner } from './claude.ts';
 
 export type ChatMsg = { role: 'system' | 'user' | 'assistant'; content: string };
 export type Usage = { calls: number; failures: number; byModel: Record<string, number>; costUsd: number };
 
 /**
- * Free chat models only: OpenRouter ":free" models in order, then Ollama on the VPS.
+ * With LLM_PROVIDER=claude (the default), Claude Code headless answers first: Haiku for checks, the default
+ * model for extraction and writing. If Claude is unavailable (plan limit, expired login) or fails, the free path
+ * below takes over.
+ * Free path: OpenRouter ":free" models in order, then Ollama on the VPS.
  * Every call asks for JSON and is parsed loosely; a reply that is not valid JSON counts as a failure
  * and the next model is tried.
  */
 export class LLM {
   usage: Usage = { calls: 0, failures: 0, byModel: {}, costUsd: 0 };
   private dead = new Set<string>(); // models that returned 404/402 this run
-  constructor(private cfg: Config['models'], private env: Env, private log: RunLog) {
+  claude: ClaudeCli | null = null;
+  constructor(private cfg: Config['models'], private env: Env, private log: RunLog, claudeRunner?: Runner) {
     if (process.env.OLLAMA_MODEL) this.cfg = { ...cfg, ollama: process.env.OLLAMA_MODEL };
+    if (env.LLM_PROVIDER === 'claude' && cfg.claude) {
+      this.claude = new ClaudeCli({ ...cfg.claude, bin: env.CLAUDE_BIN ?? cfg.claude.bin }, log, claudeRunner);
+    }
   }
 
-  async json<T>(system: string, user: string, opts: { maxTokens?: number; validate?: (v: any) => boolean } = {}): Promise<{ value: T; model: string } | null> {
+  async json<T>(system: string, user: string, opts: { maxTokens?: number; validate?: (v: any) => boolean; tier?: 'check' | 'main' } = {}): Promise<{ value: T; model: string } | null> {
+    if (this.claude && !this.claude.disabled) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const r = await this.claude.ask(system, user, opts.tier ?? 'main');
+        if (!r) break;
+        const v = parseJsonLoose<T>(r.text);
+        if (v !== null && (!opts.validate || opts.validate(v))) return { value: v, model: r.model };
+        this.usage.failures++;
+        this.log.warn('llm.bad_json', { model: r.model, sample: r.text.slice(0, 200) });
+      }
+    }
     const messages: ChatMsg[] = [{ role: 'system', content: system }, { role: 'user', content: user }];
-    const models = this.env.OPENROUTER_API_KEY ? this.cfg.chat.filter((m) => !this.dead.has(m)) : [];
+    const models = this.env.OPENROUTER_API_KEY && this.env.LLM_PROVIDER !== 'ollama' ? this.cfg.chat.filter((m) => !this.dead.has(m)) : [];
     for (const model of models) {
       for (let attempt = 0; attempt < 2; attempt++) {
         const text = await this.openrouter(model, messages, opts.maxTokens ?? 2000);
