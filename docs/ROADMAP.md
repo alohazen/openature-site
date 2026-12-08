@@ -75,7 +75,7 @@ Status: ✅ done · 🔨 in progress · ⬜ to do · 🙋 needs Ivan.
 |---|---|---|---|---|
 | 1.1 | **Domain**: buy one (Cloudflare Registrar sells at cost) | I | 🙋 | Domain in the Cloudflare account |
 | 1.2 | **Email on the domain**: Cloudflare Email Routing (free) forwards `hello@` to Ivan's inbox | C+I | ⬜ | Mail to hello@ arrives |
-| 1.3 | **Site reads the database**: the build pulls published records and articles from D1 (through the API) instead of `src/data/*.ts` | C | ⬜ | The new site shows the 49 DB records + 4 articles; agent records appear after the next build |
+| 1.3 | **Site reads the database**: the build pulls published records and articles from D1 (through the API) instead of `src/data/*.ts` | C | 🔨 built, not deployed | The new site shows the 49 DB records + 4 articles; agent records appear after the next build |
 | 1.4 | **Rebuild after each agent run**: the agent triggers a deploy when it published something | C | ⬜ | A new record is online within minutes of a run |
 | 1.5 | **Forms → API**: newsletter, submit, correction and research forms post to `/v1/forms/*`, with Cloudflare Turnstile against spam | C | ⬜ | A test submission lands in D1 |
 | 1.6 | **Deploy pipeline**: push to `main` → GitHub Action deploys web + API to Cloudflare | C (+I adds 1 token) | ⬜ | Merging to `main` deploys without the VPS |
