@@ -8,13 +8,14 @@
   "scripts": {
     "dev": "tsx server.ts",
     "start": "NODE_ENV=production tsx server.ts",
-    "build": "vite build && vite build --ssr src/entry-server.tsx --outDir dist-server && NODE_ENV=production bun scripts/prerender.ts",
+    "build": "bun scripts/fetch-data.ts && vite build && vite build --ssr src/entry-server.tsx --outDir dist-server && NODE_ENV=production bun scripts/prerender.ts",
     "lint": "tsc --noEmit",
     "test": "bun test src/lib/",
     "build:client": "vite build",
     "preview": "vite preview --port 4173",
     "cf:dev": "wrangler dev",
-    "cf:deploy": "wrangler deploy"
+    "cf:deploy": "wrangler deploy",
+    "fetch-data": "bun scripts/fetch-data.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

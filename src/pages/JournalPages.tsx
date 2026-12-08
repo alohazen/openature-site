@@ -1,4 +1,5 @@
 import React from 'react';
+import { MarkdownBody } from '../components/MarkdownBody';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, ExternalLink } from 'lucide-react';
 import { ECOSYSTEM_ENTITIES, JOURNAL_POSTS, TOPIC_DOMAINS } from '../data/ecosystemData';
@@ -213,13 +214,17 @@ export const JournalDetailPage: React.FC = () => {
         {/* Asymmetric Reading Grid: Wikipedia-Style Interlinked Prose + Margin Index & Sources */}
         <div className="grid gap-10 lg:grid-cols-[1.35fr_0.65fr] items-start">
           <div className="space-y-6 text-base leading-[1.8] text-[#111111]/90 max-w-prose">
-            {post.bodyParagraphs.map((para, idx) => (
-              <ArticleInterlinkParagraph
-                key={idx}
-                text={para}
-                entities={ECOSYSTEM_ENTITIES}
-              />
-            ))}
+            {post.bodyMarkdown ? (
+              <MarkdownBody markdown={post.bodyMarkdown} />
+            ) : (
+              post.bodyParagraphs.map((para, idx) => (
+                <ArticleInterlinkParagraph
+                  key={idx}
+                  text={para}
+                  entities={ECOSYSTEM_ENTITIES}
+                />
+              ))
+            )}
 
             <div className="mt-8 bg-[#FFFFFF] p-5 text-xs text-[#5A5A55]">
               <strong className="font-mono uppercase text-[#111111] mr-2">Disclosure:</strong>

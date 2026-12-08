@@ -71,7 +71,7 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
       if (topicSlug !== 'all' && !post.topicSlugs.includes(topicSlug)) return false;
       if (!q) return true;
       const corpus = normalizeText(
-        [post.title, post.deck, post.category, ...post.bodyParagraphs].join(' ')
+        [post.title, post.deck, post.category, ...post.bodyParagraphs, post.bodyMarkdown ?? ''].join(' ')
       );
       return q.split(/\s+/).every((tok) => corpus.includes(tok));
     });

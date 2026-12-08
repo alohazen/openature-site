@@ -182,6 +182,12 @@ const RELATIONSHIP_LABELS: Record<
   documented_by: { outgoing: 'Documented in', incoming: 'Documents' },
   located_in: { outgoing: 'Located in', incoming: 'Location of' },
   related_to: { outgoing: 'Related to', incoming: 'Related to' },
+  works_at: { outgoing: 'Works at', incoming: 'Team member' },
+  member_of: { outgoing: 'Member of', incoming: 'Member' },
+  organises: { outgoing: 'Organises', incoming: 'Organised by' },
+  customer_of: { outgoing: 'Customer of', incoming: 'Customer' },
+  funds: { outgoing: 'Funds', incoming: 'Funded by' },
+  practises: { outgoing: 'Practises', incoming: 'Practised by' },
 };
 
 export function resolveEntityRelationships(

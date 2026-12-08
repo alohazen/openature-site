@@ -6,6 +6,7 @@ import { searchEntities, getEntity, getGraph, listArticles, getArticle, listTopi
 import { handleForm } from './forms';
 import { agent } from './agent';
 import { handleMcp } from './mcp';
+import { buildExport } from './export';
 
 type C = Context<{ Bindings: Env }>;
 const app = new Hono<{ Bindings: Env }>();
@@ -73,6 +74,7 @@ app.get('/', (c) =>
       'GET /v1/topics',
       'GET /v1/regions?kind=',
       'GET /v1/stats',
+      'GET /v1/export (every public record; the open dataset, CC BY 4.0)',
       'POST /v1/forms/:kind (newsletter, submission, correction, research_request)',
     ],
   }),
@@ -100,6 +102,7 @@ app.get('/v1/articles/:slug', (c) => cached(c, () => getArticle(c.env, c.req.par
 app.get('/v1/topics', (c) => cached(c, async () => ({ results: await listTopics(c.env) })));
 app.get('/v1/regions', (c) => cached(c, async () => ({ results: await listRegions(c.env, q(c, 'kind')) })));
 app.get('/v1/stats', (c) => cached(c, () => getStats(c.env)));
+app.get('/v1/export', (c) => cached(c, () => buildExport(c.env)));
 
 app.post('/v1/forms/:kind', async (c) => c.json(await handleForm(c.env, c.req.raw, c.req.param('kind')), 201));
 

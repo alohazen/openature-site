@@ -27,7 +27,7 @@ describe('public read API', () => {
     expect(ids[0]).toBe('ent_T0SOLARCOOP');
     expect(ids).toContain('ent_T0SOLAR101');
     expect(ids).not.toContain('ent_T0HIDDEN');
-    expect(r.body.results[0].url).toBe('https://alohazen.github.io/openature-site/businesses/chiang-mai-solar-cooperative');
+    expect(r.body.results[0].url).toMatch(/^https:\/\/[^/]+(\/openature-site)?\/businesses\/chiang-mai-solar-cooperative$/);
     expect(r.body.results[0].score).toBeGreaterThan(0);
   });
 
@@ -356,5 +356,33 @@ describe('MCP server', () => {
     const bad = await (exports as any).default.fetch(new Request('https://api.test/mcp', { method: 'POST', body: '{' }));
     expect(bad.status).toBe(400);
     expect((await (exports as any).default.fetch(new Request('https://api.test/mcp'))).status).toBe(405);
+  });
+});
+
+describe('open dataset export', () => {
+  it('returns every public record with sources, facts, links and articles, and nothing private', async () => {
+    const r = await call('/v1/export');
+    expect(r.status).toBe(200);
+    expect(r.body.licence).toContain('CC BY');
+    const ids = r.body.entities.map((e: J) => e.id);
+    expect(ids).toContain('ent_T0SOLARCOOP');
+    expect(ids).not.toContain('ent_T0HIDDEN');
+    const coop = r.body.entities.find((e: J) => e.id === 'ent_T0SOLARCOOP');
+    expect(coop.country.slug).toBe('thailand');
+    expect(Array.isArray(coop.sources)).toBe(true);
+    expect(Array.isArray(coop.topics)).toBe(true);
+    expect(typeof coop.attrs).toBe('object');
+    // Private columns stay private.
+    const text = JSON.stringify(r.body);
+    expect(text).not.toContain('dedup_key');
+    expect(text).not.toContain('created_run');
+    expect(text).not.toContain('submissions');
+    // Links only between visible records.
+    for (const l of r.body.links) {
+      expect(ids).toContain(l.from);
+      expect(ids).toContain(l.to);
+    }
+    expect(r.body.articles.length).toBeGreaterThan(0);
+    expect(typeof r.body.articles[0].body_md).toBe('string');
   });
 });

@@ -6,7 +6,10 @@
 // The spreadsheets are converted to JSON first (see db/import/README.md).
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { CATEGORIES, CITIES, EVENTS, ORGANIZATIONS, PRACTICES } from '../../src/data/openatureData';
-import { ECOSYSTEM_ENTITIES, ENTITY_RELATIONSHIPS, JOURNAL_POSTS, REGIONS, TOPIC_DOMAINS } from '../../src/data/ecosystemData';
+import {
+  STATIC_ECOSYSTEM_ENTITIES as ECOSYSTEM_ENTITIES, STATIC_ENTITY_RELATIONSHIPS as ENTITY_RELATIONSHIPS,
+  STATIC_JOURNAL_POSTS as JOURNAL_POSTS, REGIONS, TOPIC_DOMAINS,
+} from '../../src/data/ecosystemData';
 import { dedupKey, newId } from '../ids';
 import { OLD_CATALOG } from './old-catalog';
 

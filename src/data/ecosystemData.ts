@@ -8,6 +8,7 @@ import type {
   TopicDomain,
 } from '../types/ecosystem';
 import { MEDIA_ASSETS } from './openatureData';
+import { loadDbData } from './dbSnapshot';
 
 export const PILLARS: PillarMeta[] = [
   {
@@ -348,7 +349,7 @@ export const REGIONS: RegionProfile[] = [
   },
 ];
 
-export const ECOSYSTEM_ENTITIES: EcosystemEntity[] = [
+export const STATIC_ECOSYSTEM_ENTITIES: EcosystemEntity[] = [
   // ===================== 01. BUSINESSES =====================
   {
     id: 'biz-hillkoff',
@@ -1649,7 +1650,7 @@ export const ECOSYSTEM_ENTITIES: EcosystemEntity[] = [
   },
 ];
 
-export const ENTITY_RELATIONSHIPS: EntityRelationship[] = [
+export const STATIC_ENTITY_RELATIONSHIPS: EntityRelationship[] = [
   {
     id: 'rel-1',
     sourceSlug: 'patom-organic-living',
@@ -1792,7 +1793,7 @@ export const ENTITY_RELATIONSHIPS: EntityRelationship[] = [
   },
 ];
 
-export const JOURNAL_POSTS: JournalPost[] = [
+export const STATIC_JOURNAL_POSTS: JournalPost[] = [
   {
     id: 'jrn-01',
     slug: 'why-hospitality-procurement-in-thailand-needs-evidence-not-badges',
@@ -2046,3 +2047,12 @@ export const SAMPLE_SHORTLIST_ROWS: SampleShortlistRow[] = [
     uncertainties: 'Requires direct community-host agreement; never market unconfirmed volunteer access.',
   },
 ];
+
+// The database is the source of truth for records, links and articles when a snapshot exists
+// (scripts/fetch-data.ts writes it before each build). The hand-written lists above are the fallback
+// and the presentation layer for records they already describe. See dbSnapshot.ts.
+const DB_DATA = loadDbData(STATIC_ECOSYSTEM_ENTITIES, STATIC_JOURNAL_POSTS);
+export const DATA_SOURCE: 'database' | 'static' = DB_DATA ? 'database' : 'static';
+export const ECOSYSTEM_ENTITIES: EcosystemEntity[] = DB_DATA?.entities ?? STATIC_ECOSYSTEM_ENTITIES;
+export const ENTITY_RELATIONSHIPS: EntityRelationship[] = DB_DATA?.relationships ?? STATIC_ENTITY_RELATIONSHIPS;
+export const JOURNAL_POSTS: JournalPost[] = DB_DATA?.posts ?? STATIC_JOURNAL_POSTS;

@@ -26,7 +26,13 @@ export type RelationshipType =
   | 'supports'
   | 'documented_by'
   | 'located_in'
-  | 'related_to';
+  | 'related_to'
+  | 'works_at'
+  | 'member_of'
+  | 'organises'
+  | 'customer_of'
+  | 'funds'
+  | 'practises';
 
 export type TopicDomainSlug =
   | 'circular-economy'
@@ -57,7 +63,7 @@ export interface SourceLink {
   url?: string;
   publishedDate?: string;
   accessedDate: string;
-  sourceType: 'official_site' | 'sustainability_report' | 'event_program' | 'field_note' | 'public_research';
+  sourceType: 'official_site' | 'sustainability_report' | 'event_program' | 'field_note' | 'public_research' | 'news' | 'directory' | 'social';
   note?: string;
 }
 
@@ -185,7 +191,7 @@ export interface RegionProfile {
 export interface JournalPost {
   id: string;
   slug: string;
-  category: 'Field Story' | 'Interview' | 'Research Note' | 'Ecosystem Essay';
+  category: 'Field Story' | 'Interview' | 'Research Note' | 'Ecosystem Essay' | 'Field Guide';
   title: string;
   deck: string;
   author: string;
@@ -199,6 +205,8 @@ export interface JournalPost {
   image: string;
   imageCaption: string;
   bodyParagraphs: string[];
+  /** Agent-written articles are Markdown; when set, the page renders this instead of bodyParagraphs. */
+  bodyMarkdown?: string;
   sources: SourceLink[];
 }
 
