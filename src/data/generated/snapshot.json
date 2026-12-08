@@ -792,7 +792,7 @@
    "is_sample": false,
    "featured": false,
    "created_at": "2026-12-06T17:02:05.376Z",
-   "updated_at": "2026-12-06T17:02:05.376Z",
+   "updated_at": "2026-12-08T13:26:38.069Z",
    "checked_at": "2026-11-25",
    "aliases": [
     {
@@ -814,12 +814,31 @@
     {
      "alias": "greenschool.org",
      "kind": "domain"
+    },
+    {
+     "alias": "Green School",
+     "kind": "name"
+    },
+    {
+     "alias": "org-green-school-bali",
+     "kind": "slug"
+    },
+    {
+     "alias": "Green School Bali",
+     "kind": "name"
+    },
+    {
+     "alias": "green-school-bali-2",
+     "kind": "slug"
     }
    ],
    "topics": [
     "education",
     "architecture-and-hospitality",
-    "materials-and-design"
+    "materials-and-design",
+    "nature-restoration",
+    "learning-creativity",
+    "places-design"
    ],
    "sources": [
     {
@@ -1168,7 +1187,7 @@
    "is_sample": false,
    "featured": false,
    "created_at": "2026-12-06T17:02:05.376Z",
-   "updated_at": "2026-12-06T17:02:05.376Z",
+   "updated_at": "2026-12-08T13:26:38.069Z",
    "checked_at": "2026-11-25",
    "aliases": [
     {
@@ -1194,12 +1213,31 @@
     {
      "alias": "vietharvest.com",
      "kind": "domain"
+    },
+    {
+     "alias": "Food Rescue Vietnam",
+     "kind": "name"
+    },
+    {
+     "alias": "Viet Harvest",
+     "kind": "name"
+    },
+    {
+     "alias": "org-vietharvest",
+     "kind": "slug"
+    },
+    {
+     "alias": "vietharvest-2",
+     "kind": "slug"
     }
    ],
    "topics": [
     "circular-economy",
     "food-and-agriculture",
-    "community-development"
+    "community-development",
+    "community-care",
+    "food-farming",
+    "waste-circular"
    ],
    "sources": [
     {
@@ -1281,7 +1319,7 @@
    "is_sample": false,
    "featured": false,
    "created_at": "2026-12-06T17:02:05.376Z",
-   "updated_at": "2026-12-06T17:02:05.376Z",
+   "updated_at": "2026-12-08T13:26:38.069Z",
    "checked_at": "2026-11-25",
    "aliases": [
     {
@@ -1303,12 +1341,30 @@
     {
      "alias": "glassia.vn",
      "kind": "domain"
+    },
+    {
+     "alias": "Glass Bottle Reuse",
+     "kind": "name"
+    },
+    {
+     "alias": "Glassia Vietnam",
+     "kind": "name"
+    },
+    {
+     "alias": "org-glassia",
+     "kind": "slug"
+    },
+    {
+     "alias": "glassia-da-nang-2",
+     "kind": "slug"
     }
    ],
    "topics": [
     "circular-economy",
     "architecture-and-hospitality",
-    "materials-and-design"
+    "materials-and-design",
+    "climate-water",
+    "waste-circular"
    ],
    "sources": [
     {
@@ -1316,6 +1372,15 @@
      "title": "Glassia Official Website",
      "publisher": "Glassia Vietnam",
      "kind": "official",
+     "published_at": null,
+     "retrieved_at": "2026-11-25",
+     "quote": null
+    },
+    {
+     "url": "urn:openature:source:4ps-corporation-2025-sustainability-report-printed-p-149-workbook-organizations",
+     "title": "4P's Corporation 2025 Sustainability Report (Printed p. 149 (Workbook: Organizations))",
+     "publisher": null,
+     "kind": "report",
      "published_at": null,
      "retrieved_at": "2026-11-25",
      "quote": null
@@ -2258,80 +2323,6 @@
    "facts": []
   },
   {
-   "id": "ent_01M963YQQD32X3S89A1PWH9HNA",
-   "slug": "green-school-bali-2",
-   "pillar": "communities",
-   "subtype": "Organization",
-   "name": "Green School Bali",
-   "local_name": null,
-   "summary": "Wall-less bamboo campus in Bali advancing place-based sustainability education, ecological architecture, and community tours.",
-   "description": "Reviewed directly from official institutional page. Public campus visits and community educational programs are published on their site.",
-   "country": {
-    "slug": "indonesia",
-    "name": "Indonesia"
-   },
-   "region": {
-    "slug": "bali",
-    "name": "Bali"
-   },
-   "locality": "Bali",
-   "lat": null,
-   "lng": null,
-   "website": "https://www.greenschool.org/bali/",
-   "image_url": "/assets/images/hub_danang_city_1795632539128.jpg",
-   "attrs": {
-    "contactLabel": "Official website",
-    "verificationStatus": "source_checked"
-   },
-   "status": "published",
-   "evidence": "source_reported",
-   "is_sample": false,
-   "featured": false,
-   "created_at": "2026-12-06T17:02:05.376Z",
-   "updated_at": "2026-12-06T17:02:05.376Z",
-   "checked_at": null,
-   "aliases": [
-    {
-     "alias": "green-school-bali",
-     "kind": "slug"
-    },
-    {
-     "alias": "org-green-school-bali",
-     "kind": "slug"
-    },
-    {
-     "alias": "Green School",
-     "kind": "name"
-    },
-    {
-     "alias": "Bamboo Campus Bali",
-     "kind": "name"
-    },
-    {
-     "alias": "greenschool.org",
-     "kind": "domain"
-    }
-   ],
-   "topics": [
-    "learning-creativity",
-    "places-design",
-    "nature-restoration",
-    "education"
-   ],
-   "sources": [
-    {
-     "url": "https://www.greenschool.org/bali/",
-     "title": "Green School Bali Official Website",
-     "publisher": "Green School Bali",
-     "kind": "official",
-     "published_at": null,
-     "retrieved_at": "2026-11-25",
-     "quote": null
-    }
-   ],
-   "facts": []
-  },
-  {
    "id": "ent_01M963YQQD33E9NYGKTTCVW6DJ",
    "slug": "for-cities-japan",
    "pillar": "communities",
@@ -3037,79 +3028,6 @@
    "facts": []
   },
   {
-   "id": "ent_01M963YQQDEKKVYA5H0YS6PZEA",
-   "slug": "vietharvest-2",
-   "pillar": "communities",
-   "subtype": "Organization",
-   "name": "VietHarvest",
-   "local_name": null,
-   "summary": "Rescues nutritious surplus food from hospitality and food suppliers and redistributes it to underserved communities across Vietnam.",
-   "description": "Featured in the 4P’s 2025 Sustainability Report as a surplus food redistribution and material donation partner operating in Vietnam.",
-   "country": {
-    "slug": "vietnam",
-    "name": "Vietnam"
-   },
-   "region": {
-    "slug": "ho-chi-minh-city",
-    "name": "Ho Chi Minh City"
-   },
-   "locality": "Ho Chi Minh City & Hanoi",
-   "lat": null,
-   "lng": null,
-   "website": "https://vietharvest.com/",
-   "image_url": "/assets/images/hub_danang_city_1795632539128.jpg",
-   "attrs": {
-    "contactLabel": "Official website",
-    "verificationStatus": "research_lead"
-   },
-   "status": "published",
-   "evidence": "unreviewed",
-   "is_sample": false,
-   "featured": false,
-   "created_at": "2026-12-06T17:02:05.376Z",
-   "updated_at": "2026-12-06T17:02:05.376Z",
-   "checked_at": null,
-   "aliases": [
-    {
-     "alias": "vietharvest",
-     "kind": "slug"
-    },
-    {
-     "alias": "org-vietharvest",
-     "kind": "slug"
-    },
-    {
-     "alias": "Viet Harvest",
-     "kind": "name"
-    },
-    {
-     "alias": "Food Rescue Vietnam",
-     "kind": "name"
-    },
-    {
-     "alias": "vietharvest.com",
-     "kind": "domain"
-    }
-   ],
-   "topics": [
-    "waste-circular",
-    "community-care",
-    "food-farming"
-   ],
-   "sources": [
-    {
-     "url": "https://vietharvest.com/",
-     "title": "VietHarvest Official Website",
-     "publisher": "VietHarvest",
-     "kind": "official",
-     "published_at": null,
-     "retrieved_at": "2026-11-25",
-     "quote": null
-    }
-   ],
-   "facts": []
-  },
-  {
    "id": "ent_01M963YQQDFDRBN37RDJMZHG1Y",
    "slug": "unu-ias-tokyo",
    "pillar": "communities",
@@ -3457,74 +3375,6 @@
     {
      "url": "urn:openature:source:4ps-corporation-2025-sustainability-report-glassia-reuse-printed-p-149",
      "title": "4P's Corporation 2025 Sustainability Report — Glassia Reuse (Printed p. 149)",
-     "publisher": null,
-     "kind": "report",
-     "published_at": null,
-     "retrieved_at": "2026-11-25",
-     "quote": null
-    }
-   ],
-   "facts": []
-  },
-  {
-   "id": "ent_01M963YQQDKHD9AHTDVRQQKCE8",
-   "slug": "glassia-da-nang-2",
-   "pillar": "businesses",
-   "subtype": "Company",
-   "name": "Glassia",
-   "local_name": null,
-   "summary": "Operates closed-loop washing and reuse systems for glass water bottles in Da Nang.",
-   "description": "Cited in the 4P’s 2025 Sustainability Report for glass water container return and sterilization logistics in Da Nang.",
-   "country": {
-    "slug": "vietnam",
-    "name": "Vietnam"
-   },
-   "region": {
-    "slug": "da-nang",
-    "name": "Da Nang"
-   },
-   "locality": "Da Nang",
-   "lat": null,
-   "lng": null,
-   "website": null,
-   "image_url": "/assets/images/hub_danang_city_1795632539128.jpg",
-   "attrs": {
-    "contactLabel": "Research lead — official site pending verification",
-    "verificationStatus": "research_lead"
-   },
-   "status": "published",
-   "evidence": "unreviewed",
-   "is_sample": false,
-   "featured": false,
-   "created_at": "2026-12-06T17:02:05.376Z",
-   "updated_at": "2026-12-06T17:02:05.376Z",
-   "checked_at": null,
-   "aliases": [
-    {
-     "alias": "glassia-da-nang",
-     "kind": "slug"
-    },
-    {
-     "alias": "org-glassia",
-     "kind": "slug"
-    },
-    {
-     "alias": "Glassia Vietnam",
-     "kind": "name"
-    },
-    {
-     "alias": "Glass Bottle Reuse",
-     "kind": "name"
-    }
-   ],
-   "topics": [
-    "waste-circular",
-    "climate-water"
-   ],
-   "sources": [
-    {
-     "url": "urn:openature:source:4ps-corporation-2025-sustainability-report-printed-p-149-workbook-organizations",
-     "title": "4P's Corporation 2025 Sustainability Report (Printed p. 149 (Workbook: Organizations))",
      "publisher": null,
      "kind": "report",
      "published_at": null,
@@ -4448,7 +4298,7 @@
    "is_sample": false,
    "featured": false,
    "created_at": "2026-12-06T17:02:05.376Z",
-   "updated_at": "2026-12-06T17:02:05.376Z",
+   "updated_at": "2026-12-08T13:26:38.069Z",
    "checked_at": "2026-11-30",
    "aliases": [
     {
@@ -4474,13 +4324,22 @@
     {
      "alias": "sustainabilityexpo.com",
      "kind": "domain"
+    },
+    {
+     "alias": "Sustainability Expo 2026 (SX2026)",
+     "kind": "name"
+    },
+    {
+     "alias": "sustainability-expo-2026-bangkok-2",
+     "kind": "slug"
     }
    ],
    "topics": [
     "circular-economy",
     "business-and-governance",
     "materials-and-design",
-    "architecture-and-hospitality"
+    "architecture-and-hospitality",
+    "sustainable-living"
    ],
    "sources": [
     {
@@ -4491,6 +4350,15 @@
      "published_at": null,
      "retrieved_at": "2026-11-28",
      "quote": "Dates (6–15 November 2026) noted from prior Openature SX2026 research workbook; confirm official post-event archive and 2027 dates directly."
+    },
+    {
+     "url": "https://www.sustainabilityexpo.com/sx/public/en/news_details/733",
+     "title": "Sustainability Expo 2026 summary",
+     "publisher": "Sustainability Expo",
+     "kind": "official",
+     "published_at": null,
+     "retrieved_at": "2026-12-06T17:02:05.376Z",
+     "quote": null
     }
    ],
    "facts": [
@@ -4501,6 +4369,206 @@
      "year": null,
      "source_url": "https://www.sustainabilityexpo.com/",
      "source_title": "Openature Thailand Biomaterials & SX2026 Lead Workbook"
+    },
+    {
+     "key": "organic-health-stores",
+     "value": "Более 79",
+     "unit": "магазинов",
+     "year": 2026,
+     "source_url": "https://www.sustainabilityexpo.com/sx/en/news_details/613",
+     "source_title": "Sustainability Expo 2026"
+    },
+    {
+     "key": "marketplace",
+     "value": "Около 11480000",
+     "unit": "THB",
+     "year": 2026,
+     "source_url": "https://www.sustainabilityexpo.com/sx/public/en/news_details/733",
+     "source_title": "Sustainability Expo 2026 summary"
+    },
+    {
+     "key": "metric",
+     "value": "Более 3610000",
+     "unit": "THB",
+     "year": 2026,
+     "source_url": "https://www.sustainabilityexpo.com/sx/public/en/news_details/733",
+     "source_title": "Sustainability Expo 2026 summary"
+    },
+    {
+     "key": "trash-to-treasure-entries",
+     "value": "Указано 237",
+     "unit": "заявок",
+     "year": 2026,
+     "source_url": "https://www.sustainabilityexpo.com/sx/en/news_details/617",
+     "source_title": "Sustainability Expo 2026"
+    },
+    {
+     "key": "food-festival",
+     "value": "Более 23000000",
+     "unit": "THB",
+     "year": 2026,
+     "source_url": "https://www.sustainabilityexpo.com/sx/public/en/news_details/733",
+     "source_title": "Sustainability Expo 2026 summary"
+    },
+    {
+     "key": "metric",
+     "value": "Более 15128",
+     "unit": "человек",
+     "year": 2026,
+     "source_url": "https://www.sustainabilityexpo.com/sx/public/en/news_details/733",
+     "source_title": "Sustainability Expo 2026 summary"
+    },
+    {
+     "key": "kids-market",
+     "value": "Более 18",
+     "unit": "магазинов",
+     "year": 2026,
+     "source_url": "https://www.sustainabilityexpo.com/sx/public/en/news_details/706",
+     "source_title": "Sustainability Expo 2026"
+    },
+    {
+     "key": "trash-to-treasure-3d",
+     "value": "Указано 141",
+     "unit": "заявок",
+     "year": 2026,
+     "source_url": "https://www.sustainabilityexpo.com/sx/en/news_details/617",
+     "source_title": "Sustainability Expo 2026"
+    },
+    {
+     "key": "tscn-thailand-sustainability-academy",
+     "value": "Более 301",
+     "unit": "организаций",
+     "year": 2026,
+     "source_url": "https://www.sustainabilityexpo.com/sx/en/news_details/701",
+     "source_title": "Sustainability Expo 2026"
+    },
+    {
+     "key": "community-stores",
+     "value": "Указано 99",
+     "unit": "магазинов",
+     "year": 2026,
+     "source_url": "https://www.sustainabilityexpo.com/sx/en/news_details/613",
+     "source_title": "Sustainability Expo 2026"
+    },
+    {
+     "key": "youtube-tscn-business-partner-conference-2026",
+     "value": "Снимок индекса 98",
+     "unit": "просмотров",
+     "year": 2026,
+     "source_url": "https://www.youtube.com/channel/UCtFgippelMUPou2-6xsGQIA",
+     "source_title": "Sustainability Expo 2026"
+    },
+    {
+     "key": "metric",
+     "value": "Более 800",
+     "unit": "человек",
+     "year": 2026,
+     "source_url": "https://www.sustainabilityexpo.com/sx/public/en/news_details/733",
+     "source_title": "Sustainability Expo 2026 summary"
+    },
+    {
+     "key": "youtube-sustainability-from-food-culture-to-community-development",
+     "value": "Снимок индекса 42",
+     "unit": "просмотров",
+     "year": 2026,
+     "source_url": "https://www.youtube.com/channel/UCtFgippelMUPou2-6xsGQIA",
+     "source_title": "Sustainability Expo 2026"
+    },
+    {
+     "key": "trash-to-treasure-finalists",
+     "value": "Указано 19",
+     "unit": "работ",
+     "year": 2026,
+     "source_url": "https://www.sustainabilityexpo.com/sx/en/news_details/617",
+     "source_title": "Sustainability Expo 2026"
+    },
+    {
+     "key": "tscn-awards",
+     "value": "Указано 134",
+     "unit": "проектов",
+     "year": 2026,
+     "source_url": "https://www.sustainabilityexpo.com/sx/en/news_details/701",
+     "source_title": "Sustainability Expo 2026"
+    },
+    {
+     "key": "metric",
+     "value": "Около 330000",
+     "unit": "человек",
+     "year": 2026,
+     "source_url": "https://www.sustainabilityexpo.com/sx/public/en/news_details/733",
+     "source_title": "Sustainability Expo 2026 summary"
+    },
+    {
+     "key": "metric",
+     "value": "Более 654000",
+     "unit": "участников",
+     "year": 2026,
+     "source_url": "https://www.sustainabilityexpo.com/sx/public/en/news_details/733",
+     "source_title": "Sustainability Expo 2026 summary"
+    },
+    {
+     "key": "marketplace",
+     "value": "Более 230",
+     "unit": "магазинов",
+     "year": 2026,
+     "source_url": "https://www.sustainabilityexpo.com/sx/en/news_details/613",
+     "source_title": "Sustainability Expo 2026"
+    },
+    {
+     "key": "trash-to-treasure-2d",
+     "value": "Указано 96",
+     "unit": "заявок",
+     "year": 2026,
+     "source_url": "https://www.sustainabilityexpo.com/sx/en/news_details/617",
+     "source_title": "Sustainability Expo 2026"
+    },
+    {
+     "key": "design-stores",
+     "value": "Более 52",
+     "unit": "магазинов",
+     "year": 2026,
+     "source_url": "https://www.sustainabilityexpo.com/sx/en/news_details/613",
+     "source_title": "Sustainability Expo 2026"
+    },
+    {
+     "key": "metric",
+     "value": "Более 289",
+     "unit": "организаций",
+     "year": 2026,
+     "source_url": "https://www.sustainabilityexpo.com/sx/public/en/news_details/733",
+     "source_title": "Sustainability Expo 2026 summary"
+    },
+    {
+     "key": "youtube-sx-times-ep-10",
+     "value": "Снимок индекса 32",
+     "unit": "просмотров",
+     "year": 2026,
+     "source_url": "https://www.youtube.com/channel/UCtFgippelMUPou2-6xsGQIA",
+     "source_title": "Sustainability Expo 2026"
+    },
+    {
+     "key": "youtube-sustainable-workshop",
+     "value": "Снимок индекса 30",
+     "unit": "просмотров",
+     "year": 2026,
+     "source_url": "https://www.youtube.com/channel/UCtFgippelMUPou2-6xsGQIA",
+     "source_title": "Sustainability Expo 2026"
+    },
+    {
+     "key": "youtube-sx-times-ep-8",
+     "value": "Снимок индекса 13",
+     "unit": "просмотров",
+     "year": 2026,
+     "source_url": "https://www.youtube.com/channel/UCtFgippelMUPou2-6xsGQIA",
+     "source_title": "Sustainability Expo 2026"
+    },
+    {
+     "key": "youtube-bamboo-pavilion-emergency-shelter-workshop",
+     "value": "Снимок индекса 23",
+     "unit": "просмотров",
+     "year": 2026,
+     "source_url": "https://www.youtube.com/channel/UCtFgippelMUPou2-6xsGQIA",
+     "source_title": "Sustainability Expo 2026"
     }
    ]
   },
@@ -5350,268 +5418,6 @@
      "source_title": "4P’s Corporation 2025 Sustainability Report"
     }
    ]
-  },
-  {
-   "id": "ent_01M963YQQFQ8JDBC6PV0JXCTSC",
-   "slug": "sustainability-expo-2026-bangkok-2",
-   "pillar": "experiences",
-   "subtype": "Expo",
-   "name": "Sustainability Expo 2026 (SX2026)",
-   "local_name": null,
-   "summary": "Large public sustainability exhibition in Bangkok (6–15 November 2026) with a marketplace, innovation stands, talks and partner pavilions.",
-   "description": null,
-   "country": {
-    "slug": "thailand",
-    "name": "Thailand"
-   },
-   "region": {
-    "slug": "thailand",
-    "name": "Thailand"
-   },
-   "locality": "QSNCC, Bangkok",
-   "lat": null,
-   "lng": null,
-   "website": "https://www.sustainabilityexpo.com/",
-   "image_url": null,
-   "attrs": {
-    "dateDisplay": "6–15 Nov 2026",
-    "venue": "Queen Sirikit National Convention Center (QSNCC)"
-   },
-   "status": "archived",
-   "evidence": "source_reported",
-   "is_sample": false,
-   "featured": false,
-   "created_at": "2026-12-06T17:02:05.376Z",
-   "updated_at": "2026-12-06T17:02:05.376Z",
-   "checked_at": null,
-   "aliases": [
-    {
-     "alias": "sustainability-expo-2026-bangkok",
-     "kind": "slug"
-    },
-    {
-     "alias": "sustainabilityexpo.com",
-     "kind": "domain"
-    }
-   ],
-   "topics": [
-    "circular-economy",
-    "sustainable-living",
-    "business-and-governance"
-   ],
-   "sources": [
-    {
-     "url": "https://www.sustainabilityexpo.com/sx/public/en/news_details/733",
-     "title": "Sustainability Expo 2026 summary",
-     "publisher": "Sustainability Expo",
-     "kind": "official",
-     "published_at": null,
-     "retrieved_at": "2026-12-06T17:02:05.376Z",
-     "quote": null
-    }
-   ],
-   "facts": [
-    {
-     "key": "organic-health-stores",
-     "value": "Более 79",
-     "unit": "магазинов",
-     "year": 2026,
-     "source_url": "https://www.sustainabilityexpo.com/sx/en/news_details/613",
-     "source_title": "Sustainability Expo 2026"
-    },
-    {
-     "key": "marketplace",
-     "value": "Около 11480000",
-     "unit": "THB",
-     "year": 2026,
-     "source_url": "https://www.sustainabilityexpo.com/sx/public/en/news_details/733",
-     "source_title": "Sustainability Expo 2026 summary"
-    },
-    {
-     "key": "metric",
-     "value": "Более 3610000",
-     "unit": "THB",
-     "year": 2026,
-     "source_url": "https://www.sustainabilityexpo.com/sx/public/en/news_details/733",
-     "source_title": "Sustainability Expo 2026 summary"
-    },
-    {
-     "key": "trash-to-treasure-entries",
-     "value": "Указано 237",
-     "unit": "заявок",
-     "year": 2026,
-     "source_url": "https://www.sustainabilityexpo.com/sx/en/news_details/617",
-     "source_title": "Sustainability Expo 2026"
-    },
-    {
-     "key": "food-festival",
-     "value": "Более 23000000",
-     "unit": "THB",
-     "year": 2026,
-     "source_url": "https://www.sustainabilityexpo.com/sx/public/en/news_details/733",
-     "source_title": "Sustainability Expo 2026 summary"
-    },
-    {
-     "key": "metric",
-     "value": "Более 15128",
-     "unit": "человек",
-     "year": 2026,
-     "source_url": "https://www.sustainabilityexpo.com/sx/public/en/news_details/733",
-     "source_title": "Sustainability Expo 2026 summary"
-    },
-    {
-     "key": "kids-market",
-     "value": "Более 18",
-     "unit": "магазинов",
-     "year": 2026,
-     "source_url": "https://www.sustainabilityexpo.com/sx/public/en/news_details/706",
-     "source_title": "Sustainability Expo 2026"
-    },
-    {
-     "key": "trash-to-treasure-3d",
-     "value": "Указано 141",
-     "unit": "заявок",
-     "year": 2026,
-     "source_url": "https://www.sustainabilityexpo.com/sx/en/news_details/617",
-     "source_title": "Sustainability Expo 2026"
-    },
-    {
-     "key": "tscn-thailand-sustainability-academy",
-     "value": "Более 301",
-     "unit": "организаций",
-     "year": 2026,
-     "source_url": "https://www.sustainabilityexpo.com/sx/en/news_details/701",
-     "source_title": "Sustainability Expo 2026"
-    },
-    {
-     "key": "community-stores",
-     "value": "Указано 99",
-     "unit": "магазинов",
-     "year": 2026,
-     "source_url": "https://www.sustainabilityexpo.com/sx/en/news_details/613",
-     "source_title": "Sustainability Expo 2026"
-    },
-    {
-     "key": "youtube-tscn-business-partner-conference-2026",
-     "value": "Снимок индекса 98",
-     "unit": "просмотров",
-     "year": 2026,
-     "source_url": "https://www.youtube.com/channel/UCtFgippelMUPou2-6xsGQIA",
-     "source_title": "Sustainability Expo 2026"
-    },
-    {
-     "key": "metric",
-     "value": "Более 800",
-     "unit": "человек",
-     "year": 2026,
-     "source_url": "https://www.sustainabilityexpo.com/sx/public/en/news_details/733",
-     "source_title": "Sustainability Expo 2026 summary"
-    },
-    {
-     "key": "youtube-sustainability-from-food-culture-to-community-development",
-     "value": "Снимок индекса 42",
-     "unit": "просмотров",
-     "year": 2026,
-     "source_url": "https://www.youtube.com/channel/UCtFgippelMUPou2-6xsGQIA",
-     "source_title": "Sustainability Expo 2026"
-    },
-    {
-     "key": "trash-to-treasure-finalists",
-     "value": "Указано 19",
-     "unit": "работ",
-     "year": 2026,
-     "source_url": "https://www.sustainabilityexpo.com/sx/en/news_details/617",
-     "source_title": "Sustainability Expo 2026"
-    },
-    {
-     "key": "tscn-awards",
-     "value": "Указано 134",
-     "unit": "проектов",
-     "year": 2026,
-     "source_url": "https://www.sustainabilityexpo.com/sx/en/news_details/701",
-     "source_title": "Sustainability Expo 2026"
-    },
-    {
-     "key": "metric",
-     "value": "Около 330000",
-     "unit": "человек",
-     "year": 2026,
-     "source_url": "https://www.sustainabilityexpo.com/sx/public/en/news_details/733",
-     "source_title": "Sustainability Expo 2026 summary"
-    },
-    {
-     "key": "metric",
-     "value": "Более 654000",
-     "unit": "участников",
-     "year": 2026,
-     "source_url": "https://www.sustainabilityexpo.com/sx/public/en/news_details/733",
-     "source_title": "Sustainability Expo 2026 summary"
-    },
-    {
-     "key": "marketplace",
-     "value": "Более 230",
-     "unit": "магазинов",
-     "year": 2026,
-     "source_url": "https://www.sustainabilityexpo.com/sx/en/news_details/613",
-     "source_title": "Sustainability Expo 2026"
-    },
-    {
-     "key": "trash-to-treasure-2d",
-     "value": "Указано 96",
-     "unit": "заявок",
-     "year": 2026,
-     "source_url": "https://www.sustainabilityexpo.com/sx/en/news_details/617",
-     "source_title": "Sustainability Expo 2026"
-    },
-    {
-     "key": "design-stores",
-     "value": "Более 52",
-     "unit": "магазинов",
-     "year": 2026,
-     "source_url": "https://www.sustainabilityexpo.com/sx/en/news_details/613",
-     "source_title": "Sustainability Expo 2026"
-    },
-    {
-     "key": "metric",
-     "value": "Более 289",
-     "unit": "организаций",
-     "year": 2026,
-     "source_url": "https://www.sustainabilityexpo.com/sx/public/en/news_details/733",
-     "source_title": "Sustainability Expo 2026 summary"
-    },
-    {
-     "key": "youtube-sx-times-ep-10",
-     "value": "Снимок индекса 32",
-     "unit": "просмотров",
-     "year": 2026,
-     "source_url": "https://www.youtube.com/channel/UCtFgippelMUPou2-6xsGQIA",
-     "source_title": "Sustainability Expo 2026"
-    },
-    {
-     "key": "youtube-sustainable-workshop",
-     "value": "Снимок индекса 30",
-     "unit": "просмотров",
-     "year": 2026,
-     "source_url": "https://www.youtube.com/channel/UCtFgippelMUPou2-6xsGQIA",
-     "source_title": "Sustainability Expo 2026"
-    },
-    {
-     "key": "youtube-sx-times-ep-8",
-     "value": "Снимок индекса 13",
-     "unit": "просмотров",
-     "year": 2026,
-     "source_url": "https://www.youtube.com/channel/UCtFgippelMUPou2-6xsGQIA",
-     "source_title": "Sustainability Expo 2026"
-    },
-    {
-     "key": "youtube-bamboo-pavilion-emergency-shelter-workshop",
-     "value": "Снимок индекса 23",
-     "unit": "просмотров",
-     "year": 2026,
-     "source_url": "https://www.youtube.com/channel/UCtFgippelMUPou2-6xsGQIA",
-     "source_title": "Sustainability Expo 2026"
-    }
-   ]
   }
  ],
  "links": [
@@ -5624,7 +5430,7 @@
    "source_url": null
   },
   {
-   "from": "ent_01M963YQQDEKKVYA5H0YS6PZEA",
+   "from": "ent_01M963YQQCJ982R0PYYZ21BD5A",
    "to": "ent_01M963YQQD25SJFW6JWQZ2Z4CK",
    "relation": "practises",
    "note": null,
@@ -5744,7 +5550,7 @@
    "source_url": null
   },
   {
-   "from": "ent_01M963YQQD32X3S89A1PWH9HNA",
+   "from": "ent_01M963YQQC68PNGRZ5F64J4VZA",
    "to": "ent_01M963YQQDSKGG0YYPSH4ZW4GV",
    "relation": "practises",
    "note": null,
@@ -5760,7 +5566,7 @@
    "source_url": null
   },
   {
-   "from": "ent_01M963YQQDKHD9AHTDVRQQKCE8",
+   "from": "ent_01M963YQQCKPGD8RKP6RQDDWDS",
    "to": "ent_01M963YQQDK78QQRPC5NDM3EAP",
    "relation": "practises",
    "note": null,
@@ -5816,7 +5622,7 @@
    "source_url": null
   },
   {
-   "from": "ent_01M963YQQDKHD9AHTDVRQQKCE8",
+   "from": "ent_01M963YQQCKPGD8RKP6RQDDWDS",
    "to": "ent_01M963YQQDAG38K3MZR1H7C6J5",
    "relation": "documented_by",
    "note": "Referenced as closed-loop returnable glass-water model in Vietnamese hospitality.",
@@ -5928,7 +5734,7 @@
    "source_url": null
   },
   {
-   "from": "ent_01M963YQQDEKKVYA5H0YS6PZEA",
+   "from": "ent_01M963YQQCJ982R0PYYZ21BD5A",
    "to": "ent_01M963YQQDAG38K3MZR1H7C6J5",
    "relation": "documented_by",
    "note": "Documented surplus food rescue collaborator in Vietnam.",
