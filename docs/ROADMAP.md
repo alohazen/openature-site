@@ -1,268 +1,200 @@
-# Openature: review and roadmap (7 Dec 2026)
+# Openature: system check and feature plan (8 Dec 2026)
 
-A review of where the project stands against Ivan's goals, and the plan for what to build next. `PLAN.md` explains
-why the pieces exist and `IMPLEMENTATION.md` explains how they are wired. This file covers what is missing and in
-what order to build it. It is a working draft: change it as decisions are made.
+One page for: what Openature is, what is running today, and every feature still to build and set up, in order.
+`PLAN.md` explains why the pieces exist and `IMPLEMENTATION.md` explains how they are wired. Update the status
+column as work lands.
 
-## 1. Where we are
+---
 
-| Piece | State |
-|---|---|
-| Database schema (D1) | Built: entities, links, sources, facts, articles, runs, candidates, submissions, full-text search. Bound to the real D1 database. |
-| Website | Pre-rendered pages, SEO meta, JSON-LD, sitemap, `llms.txt` built. **Still live on GitHub Pages and still reads the old TypeScript files in `src/data/`, not the database.** Forms post to `/api/*`, which doesn't exist on GitHub Pages, so newsletter, submit and corrections don't work live. |
-| API + MCP Worker | Built and tested; the agent write API, read API, forms and MCP tools exist. |
-| Research agent | Works end to end in dry runs. **Not scheduled** (no crontab). The Telegram summary isn't wired to Jeison yet. |
-| Backups | The nightly export in `IMPLEMENTATION.md` **doesn't exist yet**: there is no backups folder. |
-| Domain | None. The site lives at `alohazen.github.io/openature-site/`, which holds back SEO more than anything else. |
-| Git | Local only: the repo has no GitHub remote, and none of the platform work is pushed. |
+## 1. What Openature is
 
-**What the last dry run says about quality (7 Dec):** of 16 leads, 3 would be published: "Mae Sai" (a town),
-"Mahakam River" and a dolphin study. Rejected leads included hotels, universities and a painter. The checks are doing
-their job (nothing false gets through), but **discovery finds "things in Asia" rather than "useful sustainability
-answers"**. That is the main methodology problem; see section 4.
+**An open, source-linked guide to sustainability in Asia.** People use it to learn how to live and work more
+sustainably and to find the places, businesses, communities and events doing it near them. AI assistants use it as
+evidence they can cite.
 
-## 2. What the site is for
+**Who it serves, in order:**
 
-Ivan's priorities, in order:
+1. **Explorers**: people curious about sustainability. They arrive from Google or an AI answer, land on a **guide**
+   ("how to start composting in Bangkok", "zero-waste shops in Chiang Mai"), and go on to the records and events
+   behind it.
+2. **AI agents**: every page is a clean, sourced answer; `llms.txt`, JSON-LD and an MCP server let assistants search
+   Openature and cite it (GEO).
+3. **Event-goers**: sustainability events by city and date.
+4. **Businesses** (revenue, later): data/API access and research requests.
 
-1. **Explorers**: people who want to learn about and take part in sustainability. They come from search engines and
-   AI answers, so they land on a **guide or article first**, not on the directory.
-2. **AI agents**: they cite Openature as evidence, so every page has to be a clean, sourced, machine-readable answer.
-3. **Events**: help people find sustainability events near them.
-4. **Businesses**: database/API access and research requests (revenue later; nobody pays to be listed or ranked).
+**Rules that don't change:**
+- Every record has a source.
+- Nobody can pay to be listed or ranked.
+- The research agent publishes automatically, and anything can be hidden again.
+- Launch budget is close to zero.
 
-So the content model changes emphasis:
+**How the pieces fit:**
 
 ```
-Guides (evergreen "how to / what is", one per real question)      ← what people search for
-   └─ cite and link → Directory records (businesses, places, people, projects)   ← the evidence
-Articles (news-led, timely, "what happened / who is doing it")     ← freshness, newsletter
-Events (dated, expire, near you)                                   ← return visits, newsletter
-Topic × place hubs ("Zero-waste in Bangkok")                       ← SEO landing pages built from the records
+VPS (OS-GAIN)                         Cloudflare                                  People and AI
+──────────────                        ──────────                                  ─────────────
+Research agent ── Mon/Thu ──▶ API Worker ──▶ D1 database ──▶ Website (pre-rendered pages)  ──▶ Google, readers
+  (finds, checks, writes)       (openature-api)   (openature)      (openature-web)               ──▶ AI crawlers (llms.txt)
+Nightly backup ◀──────────────────────────────────┘            MCP server (in the API) ──▶ AI assistants
+Hermes / Jeison ── Telegram summary to Ivan                       Forms ──▶ submissions
 ```
 
-The directory stays the asset that makes the guides credible and hard to copy, but **the front door is the guides.**
+---
 
-## 3. Gaps, most important first
+## 2. System check (8 Dec 2026)
 
-1. **Switch-over isn't done** (workstream E): the site doesn't read the database, the forms are dead and there is no domain. Until this ships, nothing the agent publishes reaches anyone.
-2. **Discovery quality**: it is entity-first rather than question-first (section 4).
-3. **No events pipeline**: events are just entities with dates in a JSON field. Nothing finds them, expires them or lists them by date and place.
-4. **No images**: the agent stores none, and the site uses 8 stock-style images.
-5. **No backups** of D1.
-6. **Newsletter**: emails are collected (once the forms work) but nothing is ever sent.
-7. **No analytics or Search Console**: we can't see what people search for or read.
-8. **Legal pages**: privacy policy (needed for email collection), terms, image credits and a takedown/correction policy.
-9. **Guides need a higher bar than records.** AI-written pages published with no review are the content Google's ranking down-weights. See section 9.
-10. **Payments**: nothing is set up. That is right for now (section 12).
+| Part | Where | Status | Notes |
+|---|---|---|---|
+| **Public site (what people see today)** | `alohazen.github.io/openature-site` (GitHub Pages, `main`) | ⚠️ Old | A JavaScript app: the HTML is a 1.5 KB empty shell, so Google and AI crawlers see almost nothing. Forms don't work (no server). |
+| **New site** | `openature-web.gainulin-doing.workers.dev` (Cloudflare) | ✅ Up, ⚠️ not used | 110 pre-rendered pages, sitemap, robots, `llms.txt`, JSON-LD. Deployed 6 Dec, so it's missing the new privacy/terms/credits pages. **Still built from the old data files (46 records), not from the database.** No domain points to it. |
+| **API + MCP** | `openature-api.gainulin-doing.workers.dev` | ✅ Up | Search works; all 7 MCP tools answer. Deployed 6 Dec. |
+| **Database (D1)** | `openature`, 1.1 MB | ✅ | 52 records (49 published, 3 archived), 43 links, 55 sources, 111 facts, 4 articles, 18 topics, 8 countries. **522 Fieldbook leads waiting** for the agent. 0 form submissions (forms aren't connected). The only run so far is the initial import. |
+| **Research agent** | VPS `openature/agent/`, Claude Code (Haiku) for checks | ✅ Scheduled (dry) | Mon + Thu 02:00 Bangkok, dry run (writes nothing). The first scheduled run is the night of Wed 9 Dec (UTC). It has never published for real. |
+| **Telegram summary** | Hermes / Jeison | ❌ Not wired | The agent writes `outbox/latest.txt`; Jeison doesn't send it yet. |
+| **Backups** | VPS `openature/backups/d1/` | ✅ | Nightly 03:00 Bangkok; the first one ran 7 Dec. Restore tested. |
+| **GitHub** | `alohazen/openature-site` | ✅ | The VPS is logged in as alohazen. `feat/platform-foundation` is pushed; `main` is still the old site. |
+| **Deploy pipeline** | `.github/workflows/deploy-cloudflare.yml` | ⚠️ Manual | Needs Cloudflare secrets in GitHub. Deploys so far were done by hand from the VPS. |
+| **Domain / email** | none | ❌ | The contact page shows `hello@openature.org`, which doesn't exist. |
+| **Analytics / Search Console** | none | ❌ | |
+| **Images** | 43 records have an `image_url` | ⚠️ Unknown origin | Imported from the old site; their licences are unknown. |
+| **VPS health** | | ✅ | Disk 23% used, 12 GB RAM free, Hermes gateway and Ollama running. |
 
-## 4. Research methodology
+**In one line:** the engine is built and running, but the public still sees the old, empty-to-Google site. **Going
+live is the first job.**
 
-### Now
-Topics × countries → Wikipedia, OpenStreetMap, news RSS, Fieldbook → yes/no checks → deep extraction (keep only
-what the sources literally say) → publish if evidence ≥ 6 → link related records → write articles from fresh records.
+---
 
-The safety design is good and should stay: quotes are checked word for word, numbers must appear on the source page,
-there is a held pile and retries, everything is undoable, and the agent respects robots.txt.
+## 3. Feature plan
 
-### Change: start from questions, not from entities
-Each run starts from a **guide brief**: a real question people ask, for example "where to refill household products in
-Chiang Mai", "how to install rooftop solar in Vietnam" or "zero-waste shops in Bangkok". The agent researches the
-records that answer it. A record earns its place because it serves a guide.
+Status: ✅ done · 🔨 in progress · ⬜ to do · 🙋 needs Ivan.
+"Who": **C** = Claude on the VPS, **I** = Ivan (accounts, money, decisions).
 
-1. **Question bank** (`agent/questions.json`, then a `questions` table): built from Search Console queries once the
-   domain is live, "People also ask"-style phrasing, Fieldbook themes and Ivan's priorities. Each question has a
-   topic, a place and a status (`open` / `answered` / `refresh_due`).
-2. **Per run:** pick 2–3 open questions → find 5–15 records that answer them (OSM for shops, farms and repair cafés;
-   official sites; news; directories) → the usual checks → write or refresh the guide when it has at least 5
-   sourced records.
-3. **Relevance check before anything else:** add a yes/no question, "does this directly help someone act on <question>?".
-   It would have dropped Mae Sai, the hotels and the universities.
-4. **Better sources by type:**
-   - Businesses and places: OSM tags, official websites, certified lists (B Corp directory, Green Key / Green Globe hotels, organic certifications, national green-label lists).
-   - Knowledge: open-access papers (OpenAlex, CORE), NGO reports, government data.
-   - News: the existing RSS feeds plus country outlets.
-   - Events: see section 7.
-   - Wikipedia only for well-known organisations, not as a lead source.
-5. **Keep:** the free-tier-first model choice, the 90-minute run cap and the politeness rules.
+### Phase 1: go live (next 1–2 weeks)
 
-## 5. Keeping it updated
+| # | Feature | Who | Status | Done when |
+|---|---|---|---|---|
+| 1.1 | **Domain**: buy one (Cloudflare Registrar sells at cost) | I | 🙋 | Domain in the Cloudflare account |
+| 1.2 | **Email on the domain**: Cloudflare Email Routing (free) forwards `hello@` to Ivan's inbox | C+I | ⬜ | Mail to hello@ arrives |
+| 1.3 | **Site reads the database**: the build pulls published records and articles from D1 (through the API) instead of `src/data/*.ts` | C | ⬜ | The new site shows the 49 DB records + 4 articles; agent records appear after the next build |
+| 1.4 | **Rebuild after each agent run**: the agent triggers a deploy when it published something | C | ⬜ | A new record is online within minutes of a run |
+| 1.5 | **Forms → API**: newsletter, submit, correction and research forms post to `/v1/forms/*`, with Cloudflare Turnstile against spam | C | ⬜ | A test submission lands in D1 |
+| 1.6 | **Deploy pipeline**: push to `main` → GitHub Action deploys web + API to Cloudflare | C (+I adds 1 token) | ⬜ | Merging to `main` deploys without the VPS |
+| 1.7 | **Switch-over**: the domain points to Cloudflare; GitHub Pages redirects to the domain; `SITE_URL` set everywhere | C (after 1.1) | ⬜ | Domain serves the pre-rendered site |
+| 1.8 | **Analytics + Search Console + Bing**: Cloudflare Web Analytics (no cookies); sitemap submitted | C+I | ⬜ | First data in both |
+| 1.9 | **Legal pages**: privacy, terms, credits | C | ✅ (local) | Live with 1.7 |
+| 1.10 | **Image audit**: check the origin of the 43 existing images; replace any we have no rights to | C | ⬜ | Every image has a known source and licence |
+| 1.11 | **Agent goes live**: review 2 dry runs, then switch to real publishing | C+I | 🙋 | Ivan says go |
+| 1.12 | **Telegram summary**: Jeison sends `outbox/latest.txt` after each run | I (ask Jeison) / C | ⬜ | Summary arrives in Telegram |
+| 1.13 | **Nightly backups** | C | ✅ | |
+| 1.14 | **GitHub access from the VPS** | C | ✅ | |
 
-| What | How often | How |
-|---|---|---|
-| New records and guides | Mon + Thu runs | As above |
-| Link check | Weekly, light | HEAD-request every source URL; 2 failures in a row → `evidence = outdated`; the record is shown with a notice, never silently deleted |
-| Re-verify records | Each record every ~6 months (`checked_at` exists) | Re-fetch the official site; update or mark closed |
-| Guides | When ≥3 new records match, or every 6 months | Refresh and show a "last updated" date (helps SEO and GEO) |
-| Events | Daily, tiny job | Past events move to an archive automatically; no model needed |
-| Corrections from visitors | As they arrive | `submissions` → the agent re-checks the source → Telegram line to Ivan |
-| Backups | Nightly | `wrangler d1 export` to the VPS, keep 14 days + monthly copies |
+### Phase 2: guides first (the SEO/GEO core)
 
-## 6. Database: what's in it, how big, how to keep it light
+| # | Feature | Who | Status | Done when |
+|---|---|---|---|---|
+| 2.1 | **Question bank**: real questions people ask (topic × city), from Search Console, Fieldbook themes and Ivan's priorities | C | ⬜ | 50+ questions with status |
+| 2.2 | **Question-led research runs**: each run picks 2–3 questions and finds 5–15 records that answer them | C | ⬜ | Run log shows records found per question |
+| 2.3 | **Relevance check**: "does this directly help someone act on <question>?" before deep research (drops towns, hotels and universities) | C | ⬜ | Precision visibly better in dry runs |
+| 2.4 | **Use the 522 Fieldbook leads** (already in the queue) | C | 🔨 | Leads worked through or rejected |
+| 2.5 | **Guide template**: answer first, steps, places near you, sources, "last checked", FAQ (`FAQPage` JSON-LD) | C | ⬜ | Template live |
+| 2.6 | **Guide quality bar**: ≥5 sourced records, a "how we researched this" box, held 24 h with a Telegram preview so Ivan can stop it | C | 🙋 decide | Ivan picks auto vs 24 h stop window |
+| 2.7 | **Topic × city hub pages** generated from the DB ("Refill shops in Chiang Mai: 12 places") | C | ⬜ | Hubs in the sitemap |
+| 2.8 | **GEO extras**: short quotable fact lines, open dataset download (CC BY), MCP server listed in public MCP directories | C | ⬜ | Dataset URL in `llms.txt` |
 
-**What we store:** structured records (name, summary, place, website, pillar-specific fields), sources (URL, title,
-date, a short quote), extracted facts with their source, typed links between records, articles and guides, events,
-image metadata (not image files), and run and candidate logs.
+### Phase 3: events
 
-**What we don't store:** full page text (re-fetch when needed), image files (they go in R2), visitor tracking data.
+| # | Feature | Who | Status | Done when |
+|---|---|---|---|---|
+| 3.1 | **Events table** with real date, city and online columns (today events sit as JSON on 3 records) | C | ⬜ | Migration applied |
+| 3.2 | **Event sources**: organisers' own calendars (ICS) from records we have, conference lists, Fieldbook; platforms only through permitted feeds/APIs, never scraping | C | ⬜ | ≥20 upcoming events found automatically |
+| 3.3 | **Submit an event** form | C | ⬜ | Organisers can add events |
+| 3.4 | **/events** by city, month and topic; "this weekend in <city>"; `Event` JSON-LD for Google event search | C | ⬜ | Pages live |
+| 3.5 | **Daily expiry job**: past events move to an archive | C | ⬜ | |
 
-**How big can it get?** A record with its sources and links is roughly 2–5 KB.
+### Phase 4: newsletter
 
-| Records | Approx. size |
-|---|---|
-| 10k | ~50 MB |
-| 100k | ~500 MB |
-| 1M | ~5 GB |
+| # | Feature | Who | Status | Done when |
+|---|---|---|---|---|
+| 4.1 | **Pick a provider** (Buttondown or MailerLite; both have free starter tiers) | I | 🙋 | Account created |
+| 4.2 | **Connect the signup form** → provider (double opt-in, unsubscribe; SPF/DKIM/DMARC on the domain) | C | ⬜ | A test signup gets the confirm email |
+| 4.3 | **Weekly digest drafted by the agent**: new guides, new places near you, upcoming events; same 24 h stop window | C | ⬜ | First issue sent |
+| 4.4 | Segments by city/topic | C | ⬜ later | |
 
-D1's free plan allows about 500 MB per database, and the $5/month Workers paid plan about 10 GB per database
-(check current limits before upgrading). At two runs a week we reach 100k records only after years. If we ever do:
+### Phase 5: images and design system
 
-1. Archive old `runs` and `candidates` rows and raw logs (they grow fastest) to R2 as monthly files.
-2. Split by type (for example a separate events database) or by region.
-3. Add vector search (Vectorize) for semantic queries only when full-text search stops being enough.
+| # | Feature | Who | Status | Done when |
+|---|---|---|---|---|
+| 5.1 | **`DESIGN.md`**: tokens (off-white canvas, ink, mint/sky/ochre, Inter + Geist Mono), type scale, components | C+I | ⬜ | Doc + `/system` page match |
+| 5.2 | **Generated cover cards** (title, place, topic icon, pillar colour, OSM map snippet): the default image for every record and guide | C | ⬜ | Every page has a branded image, no rights risk |
+| 5.3 | **Openly licensed photos** from Wikimedia Commons / Openverse, with licence, author and source stored and shown | C | ⬜ | |
+| 5.4 | **Branding recipe** (duotone + frame + credit) applied only where the licence allows changes; originals kept | C | ⬜ | |
+| 5.5 | **Images in R2** (`images` table + Cloudflare R2, free 10 GB) | C | ⬜ | |
+| 5.6 | Organisations can upload their own images with permission (submit/claim flow) | C | ⬜ later | |
 
-**Keep it simple:**
-- One database, one Worker, static pre-rendered pages and the VPS only for the agent. No new services until one is clearly needed.
-- Pre-render from a nightly D1 export, so pages are static files and the database only serves search, the API and forms.
-- Postpone graph depth 2, vector search and the business API until traffic asks for them.
+**Image rule:** the agent never copies photos from articles or company websites. They are copyrighted, and branding
+them makes it worse.
 
-## 7. Events
+### Phase 6: keeping it fresh
 
-**Schema:** a dedicated `events` table (or `entities` with indexed columns): `starts_at`, `ends_at`, `timezone`,
-`city_id`, `venue`, `online`, `price_type`, `organiser_id`, `official_url`, `status` (`upcoming` / `past` / `cancelled`).
-Date queries need real indexed columns, not JSON. The site already has a rich `EventItem` type to map onto.
+| # | Feature | Who | Status | Done when |
+|---|---|---|---|---|
+| 6.1 | **Weekly link check**: 2 failures in a row → record marked outdated, never silently deleted | C | ⬜ | |
+| 6.2 | **Re-verify each record every ~6 months** (`checked_at` already exists) | C | ⬜ | |
+| 6.3 | **Guide refresh** when ≥3 new matching records arrive or after 6 months | C | ⬜ | |
+| 6.4 | **/admin on the Worker**: hide/undo, submissions queue (Telegram "remove X" already works through the API) | C | ⬜ | |
+| 6.5 | **Corrections loop**: visitor correction → agent re-checks the source → one Telegram line | C | ⬜ | |
 
-**Where events come from (allowed sources only):**
-- Organisers' own pages and calendars (ICS feeds) from records we already have: zero-waste shops, farms, NGOs. This is the best source, and it grows with the directory.
-- Event platforms only through permitted routes: public ICS/RSS feeds and official APIs, within their terms. Most platforms forbid scraping, so the agent must not scrape them.
-- The **submit form** (`kind = event`): organisers submit; it is auto-checked like any record.
-- Fieldbook / conference lists (for example the SX2026 pattern).
+### Phase 7: revenue (only when someone asks)
 
-**Site:** `/events` filtered by city, month and topic; "this weekend in <city>" pages; schema.org `Event` JSON-LD
-(Google shows these in event search); expired events stay as an archive for history.
+| # | Feature | Who | Status | Done when |
+|---|---|---|---|---|
+| 7.1 | **Open dataset** (free, CC BY; it's also good for GEO) | C | ⬜ | |
+| 7.2 | **Business API keys** (bulk export, higher limits), issued by hand first | C | ⬜ | |
+| 7.3 | **Payments**: Stripe Payment Links, or Lemon Squeezy/Paddle (they handle VAT); no checkout code at first | I+C | ⬜ later | First paid customer |
+| 7.4 | **Research requests** as a paid service | I | ⬜ later | |
+| 7.5 | Labelled newsletter sponsorship (never placement or ranking) | I | ⬜ later | |
 
-## 8. Images and branding
+---
 
-**The rule we must follow:** an image on someone's website or in a news article is copyrighted by default. We can't
-copy it, re-host it or "brand" it without a licence. Adding our frame or colours makes it a derivative work, which
-needs even more permission. Doing this automatically at scale would invite takedown notices and could get the
-domain penalised. So the agent **must not take arbitrary images from sources.**
+## 4. Accounts and services to set up
 
-**What we can do, in order of preference:**
+| Service | Why | Cost | Status |
+|---|---|---|---|
+| Cloudflare | Site, API, database, later R2 images, Email Routing, Turnstile, analytics | Free (maybe $5/mo later) | ✅ connected on the VPS |
+| GitHub | Code + automatic deploys | Free | ✅ connected on the VPS |
+| Domain | SEO, email, trust | ~$10–15/yr | 🙋 |
+| Google Search Console + Bing Webmaster | See what people search; submit the sitemap | Free | ⬜ after the domain |
+| Newsletter provider | Sending, unsubscribe, compliance | Free tier | 🙋 pick one |
+| Claude (headless on the VPS) | Agent checks and writing (default provider) | Ivan's Claude plan | ✅ |
+| OpenRouter | Backup models for the agent | A few $ of credit, optional | Optional |
+| Stripe / Lemon Squeezy | Payments | Per transaction | Later |
 
-1. **Openly licensed images:** Wikimedia Commons and Openverse (CC0, CC BY, CC BY-SA), and Unsplash/Pexels-style
-   licences. Store the licence, author and source URL for each one, and show the credit. Only CC0, CC BY and similar
-   licences allow branding. CC BY-SA allows it, but the branded result must use the same licence. "No derivatives"
-   licences: original only.
-2. **Images from the organisation itself, with permission:** the submit and claim flow asks the organisation to
-   upload or allow images ("I own these and allow Openature to use them"). Press kits that state reuse terms also count.
-3. **Our own branded cover images, generated from data:** a consistent card design (title, place, topic icon,
-   colour by pillar, map snippet from OpenStreetMap with its credit). Every record and guide gets one at no cost and
-   no rights risk, and they make the site look consistent. This should be the default.
-4. **Linking without copying:** the source's own preview image can be shown as a link card only when the licence
-   allows. Otherwise use option 3.
+---
 
-**Branding treatment** (for images whose licence allows changes): one recipe applied by a script, for example a
-duotone in the brand palette, a fixed aspect ratio, a corner mark and a credit line. Keep the original next to the
-branded version in R2 (`images/<id>/original.jpg`, `branded.webp`, plus sizes).
+## 5. How it stays light
 
-**Storage:** an `images` table (`id`, `entity_id`, `r2_key`, `width`, `height`, `licence`, `author`, `source_url`,
-`alt_text`, `branded`) and Cloudflare R2 (10 GB free, no egress fees). Resizing at build time or with Cloudflare
-Images if needed.
+- **One database, one API Worker, one static site, one VPS job.** No new service until one is clearly needed.
+- **Pages are pre-built HTML**, so visitors never wait for the database; it only serves search, the API and forms.
+- **Size:** about 2–5 KB per record, so 100k records ≈ 500 MB, which fits D1 for years. Images live in R2, never in
+  the database. Old run logs get archived. If it ever grows past that: split events off or shard by region, and add
+  vector search only when full-text search isn't enough.
+- **Fresh by schedule, not by hand:** agent Mon/Thu, link check weekly, event expiry daily, re-verify every 6 months,
+  backups nightly.
 
-## 9. SEO and GEO
+---
 
-**Built:** pre-rendered HTML, meta tags, JSON-LD, sitemap, robots that welcome AI crawlers, `llms.txt`, MCP.
+## 6. Decisions for Ivan
 
-**Missing:**
-- **A custom domain** (blocks everything else; GitHub Pages subpaths rank poorly).
-- **Search Console + Bing Webmaster**, and a sitemap submitted to both.
-- **Guide quality bar** (Google's "helpful content" and E-E-A-T criteria):
-  - every guide answers one question in its first paragraph;
-  - it cites at least 5 sourced records;
-  - it has a visible "how we researched this" box and a "last checked" date;
-  - it names its author ("Openature research team"), backed by a public methodology page (one exists in `MethodologyPage.tsx`).
-  - **Suggestion:** guides wait 24 h in the held pile and Jeison sends a preview link, so Ivan can stop one by replying. If he doesn't, it publishes. Records stay fully automatic.
-- **Topic × place hub pages** generated from the database ("Refill shops in Chiang Mai: 12 places, verified Dec 2026").
-- **GEO / being cited by AI:**
-  - short, quotable fact lines with sources on every page;
-  - stable URLs;
-  - an open dataset download (CSV/JSON under CC BY, which credits Openature);
-  - FAQ sections marked up as `FAQPage`;
-  - the MCP server listed in public MCP directories.
-- **Internal links:** guide → records → related guides. The `links` table makes this automatic.
+1. **Domain name**: blocks Phase 1.
+2. **Guides**: fully automatic, or a 24 h stop window with a Telegram preview (recommended)?
+3. **Agent live**: go after the first two dry runs look right?
+4. **Newsletter provider**: Buttondown or MailerLite?
+5. **Scope**: Asia only, or global events and guides too?
+6. **Images**: agree that generated cover cards are the default and the agent never copies photos?
 
-## 10. Design system
+---
 
-The current tokens: an off-white canvas, ink, pastel mint/sky/ochre accents, Inter + Geist Mono, an editorial feel.
-They are a good base. Next:
+## 7. Next steps (Claude, no blockers)
 
-1. Write it down as `DESIGN.md`: tokens, type scale, spacing, components (record card, guide layout, event card, source badge, credit line, branded cover image).
-2. Add the **image system** from section 8: cover-card template, duotone recipe, aspect ratios, credit style.
-3. Add **guide and event templates**, the two page types that matter most now.
-4. Check contrast (the pastels on white) and mobile layouts.
-
-We iterate on this together page by page; the design skills available here (design critique, accessibility review,
-design system) can help.
-
-## 11. Email newsletter
-
-- **What:** a weekly email built from that week's guides, new records near the reader and upcoming events. The agent drafts it from the database; the same 24 h stop window applies.
-- **Tool:** a small newsletter service rather than our own sender (deliverability, unsubscribe and legal compliance are handled for us). Options with free starter tiers: Buttondown, MailerLite, or Resend for sending from our own Worker. The Worker forwards each subscribe form to the service through its API. Recommendation: Buttondown or MailerLite to start.
-- **Must have:** double opt-in, one-click unsubscribe, a privacy policy, and a sending domain set up properly (SPF/DKIM/DMARC). This needs the custom domain.
-- **Later:** segments by city or topic ("events in Bangkok").
-
-## 12. Payments
-
-There is nothing to sell yet that people are asking for, so **don't build payments now**. When there is:
-
-- **What could be sold** (never placement or ranking):
-  - API and bulk data access for businesses;
-  - research requests (custom reports);
-  - supporter memberships / donations;
-  - later, clearly labelled sponsorship of a newsletter issue.
-- **How:**
-  - Start with **Stripe Payment Links** or **Lemon Squeezy / Paddle** (they act as merchant of record and handle VAT and sales tax, which is simpler from Thailand) and no checkout code.
-  - API keys are issued by hand at first, then automatically from a webhook once volume justifies it.
-- Check that the chosen provider supports the business entity and country it is registered in.
-
-## 13. Other things to set up
-
-- Cloudflare Web Analytics (free, no cookies, so no consent banner).
-- Error alerts: the Worker logs errors and the agent run summary flags failures.
-- The `/admin` hide/undo page on the Worker (Telegram "remove X" already exists through the agent API).
-- Rate limits on public forms (Turnstile, free) to keep spam out of the submissions table.
-- Push the repo to GitHub (private) so the work isn't only on this VPS.
-
-## 14. Phased plan
-
-**Phase 1: make it live (next)**
-1. Push the repo to GitHub; nightly D1 backup.
-2. Buy the domain; switch the site to Cloudflare, reading from D1; forms working; Turnstile; analytics; Search Console.
-3. Privacy, terms and credits pages.
-4. Schedule the agent in dry mode → review two runs → switch to live; wire the Telegram summary.
-
-**Phase 2: guides first**
-5. Question bank + question-led runs + relevance check.
-6. Guide template, quality bar, 24 h stop window; topic × place hub pages.
-7. `DESIGN.md` + generated cover cards (the image default).
-
-**Phase 3: events and email**
-8. Events table, organiser ICS feeds, event submit form, `/events` by city and date, daily expiry job.
-9. Newsletter service connected, weekly digest drafted by the agent.
-
-**Phase 4: images and upkeep**
-10. Openly licensed image search (Commons/Openverse) with licence records, R2 storage and the branding recipe.
-11. Link checker, 6-month re-verification, guide refresh.
-
-**Phase 5: revenue (when asked for)**
-12. Open dataset + business API keys; Stripe Payment Links or a merchant of record; research requests.
-
-## 15. Decisions for Ivan
-
-1. **Domain:** which name? It blocks phase 1.
-2. **Guides:** keep fully automatic, or a 24 h stop window with a Telegram preview (recommended)?
-3. **Images:** agree that the agent never copies images from sources, and that generated cover cards are the default?
-4. **Newsletter service:** Buttondown or MailerLite (or another)?
-5. **Scope:** stay Asia-only, or include global events and guides? The brief says Asia; the request mentions "overall".
-6. **GitHub:** which repository to push to (the old `alohazen/openature-site`, or a new private one)?
+1.3 site reads the database → 1.5 forms → 1.10 image audit → 2.3 relevance check → 1.6 deploy pipeline (needs one
+Cloudflare token from Ivan). Everything else in Phase 1 waits for the domain.
