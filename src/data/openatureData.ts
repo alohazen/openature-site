@@ -8,15 +8,18 @@ import type {
   WorkbookSheetSummary,
 } from '../types/domain';
 
+// import.meta.env is undefined when tests run under plain tsx, so fall back to '/'.
+const BASE_URL = import.meta.env?.BASE_URL ?? '/';
+
 export const MEDIA_ASSETS = {
-  heroCommunity: `${import.meta.env.BASE_URL}assets/images/hero_asia_community_1795632539124.jpg`,
-  inkSpread: `${import.meta.env.BASE_URL}assets/images/editorial_ink_spread_1795632537176.jpg`,
-  cityCourtyard: `${import.meta.env.BASE_URL}assets/images/hub_danang_city_1795632539128.jpg`,
-  botanicalCraft: `${import.meta.env.BASE_URL}assets/images/practice_botanical_craft_1795632549488.jpg`,
-  waterBanner: `${import.meta.env.BASE_URL}assets/images/banner_water_earth_1795632537741.jpg`,
-  personAgroforestry: `${import.meta.env.BASE_URL}assets/images/person_agroforestry_portrait_1796280710564.jpg`,
-  personBiomaterials: `${import.meta.env.BASE_URL}assets/images/person_biomaterials_portrait_1796280711317.jpg`,
-  personResearcher: `${import.meta.env.BASE_URL}assets/images/person_researcher_portrait_1796280710949.jpg`,
+  heroCommunity: `${BASE_URL}assets/images/hero_asia_community_1795632539124.jpg`,
+  inkSpread: `${BASE_URL}assets/images/editorial_ink_spread_1795632537176.jpg`,
+  cityCourtyard: `${BASE_URL}assets/images/hub_danang_city_1795632539128.jpg`,
+  botanicalCraft: `${BASE_URL}assets/images/practice_botanical_craft_1795632549488.jpg`,
+  waterBanner: `${BASE_URL}assets/images/banner_water_earth_1795632537741.jpg`,
+  personAgroforestry: `${BASE_URL}assets/images/person_agroforestry_portrait_1796280710564.jpg`,
+  personBiomaterials: `${BASE_URL}assets/images/person_biomaterials_portrait_1796280711317.jpg`,
+  personResearcher: `${BASE_URL}assets/images/person_researcher_portrait_1796280710949.jpg`,
 } as const;
 
 export const CATEGORIES: Category[] = [
