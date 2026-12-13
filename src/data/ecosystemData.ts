@@ -8,6 +8,7 @@ import type {
   TopicDomain,
 } from '../types/ecosystem';
 import { MEDIA_ASSETS } from './openatureData';
+import { THAILAND_ENTITIES, THAILAND_RELATIONSHIPS } from './thailandEntities';
 
 export const PILLARS: PillarMeta[] = [
   {
@@ -1647,6 +1648,8 @@ export const ECOSYSTEM_ENTITIES: EcosystemEntity[] = [
       ],
     },
   },
+  // ===================== THAILAND RESEARCH BATCH (Dec 2026) =====================
+  ...THAILAND_ENTITIES,
 ];
 
 export const ENTITY_RELATIONSHIPS: EntityRelationship[] = [
@@ -1790,6 +1793,7 @@ export const ENTITY_RELATIONSHIPS: EntityRelationship[] = [
     evidenceNote: 'Referenced as closed-loop returnable glass-water model in Vietnamese hospitality.',
     documented: true,
   },
+  ...THAILAND_RELATIONSHIPS,
 ];
 
 export const JOURNAL_POSTS: JournalPost[] = [
